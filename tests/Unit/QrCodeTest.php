@@ -1,6 +1,6 @@
 <?php
 
-use App\QrCode;
+use App\Support\QrCode;
 
 test('booking QR matches a golden vector independently decoded by OpenCV', function () {
     $svg = (new QrCode)->svg('KS123456789012');

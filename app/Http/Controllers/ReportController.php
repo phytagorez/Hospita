@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\ClinicReport;
 use App\Models\Polyclinic;
 use App\Models\Reservation;
+use App\Support\ClinicReport;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Validation\Rule;
@@ -59,6 +59,6 @@ class ReportController extends Controller
             return response($report->pdf($lines), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="laporan-klinik.pdf"', 'Cache-Control' => 'private, no-store']);
         }
 
-        return Inertia::render('Reports', ['reservations' => $query->paginate(20)->withQueryString(), 'summary' => $summary, 'doctorSummary' => $doctorSummary, 'polyclinics' => Polyclinic::orderBy('name')->get(), 'filters' => ['from' => $from, 'to' => $to, 'polyclinic' => $data['polyclinic'] ?? '']]);
+        return Inertia::render('Admin/Reports', ['reservations' => $query->paginate(20)->withQueryString(), 'summary' => $summary, 'doctorSummary' => $doctorSummary, 'polyclinics' => Polyclinic::orderBy('name')->get(), 'filters' => ['from' => $from, 'to' => $to, 'polyclinic' => $data['polyclinic'] ?? '']]);
     }
 }

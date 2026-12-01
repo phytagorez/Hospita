@@ -32,7 +32,7 @@ test('registration accepts account details before confirmation and leaves patien
     $link = $matches[1];
 
     $this->get($link)->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->component('AccountAccess')->where('mode', 'confirm')->where('email', $email));
+        ->component('Auth/AccountAccess')->where('mode', 'confirm')->where('email', $email));
     $this->post($link, ['name' => 'Nama lain', 'email' => 'lain@example.com', 'role' => 'admin'])
         ->assertRedirect(route('dashboard'));
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { schedules } from '@/routes';

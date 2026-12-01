@@ -86,9 +86,9 @@ test('patients cannot mutate master data or queue', function () {
 test('admin pages render with empty clinical data', function (string $route, string $component) {
     $this->actingAs(User::factory()->admin()->create())->get(route($route))->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
 })->with([
-    ['dashboard', 'Dashboard'], ['admin.queue.index', 'Queue'], ['admin.master.index', 'MasterData'],
-    ['admin.master.schedules', 'ScheduleManagement'], ['admin.patients.index', 'Patients'],
-    ['admin.billing.index', 'Billing'], ['admin.reports', 'Reports'],
+    ['dashboard', 'Shared/Dashboard'], ['admin.queue.index', 'Admin/Queue'], ['admin.master.index', 'Admin/MasterData'],
+    ['admin.master.schedules', 'Admin/ScheduleManagement'], ['admin.patients.index', 'Admin/Patients'],
+    ['admin.billing.index', 'Admin/Billing'], ['admin.reports', 'Admin/Reports'],
 ]);
 
 test('incomplete patients see onboarding while completed patients see their dashboard', function () {
@@ -96,7 +96,7 @@ test('incomplete patients see onboarding while completed patients see their dash
     $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('patient.profile'));
 
     $patient = PatientProfile::factory()->create();
-    $this->actingAs($patient->user)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Dashboard'));
+    $this->actingAs($patient->user)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Shared/Dashboard'));
 });
 
 test('Google without credentials or with invalid state returns a useful message', function () {
@@ -165,4 +165,4 @@ test('patient pages render for a completed profile', function (string $route, st
     $patient = PatientProfile::factory()->create();
 
     $this->actingAs($patient->user)->get(route($route))->assertOk()->assertInertia(fn (Assert $page) => $page->component($component));
-})->with([['patient.profile', 'Profile'], ['reservations.create', 'Booking'], ['patient.history', 'History']]);
+})->with([['patient.profile', 'Patient/Profile'], ['reservations.create', 'Patient/Booking'], ['patient.history', 'Patient/History']]);

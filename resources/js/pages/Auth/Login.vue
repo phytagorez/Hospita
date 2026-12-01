@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { store } from '@/routes/login';
 import { redirect } from '@/routes/google';
 import { create as register } from '@/routes/registration';

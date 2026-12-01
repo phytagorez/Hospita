@@ -24,7 +24,7 @@ test('admin overview uses today reservations and active practice schedules', fun
     Reservation::factory()->for($schedule, 'schedule')->create(['reservation_date' => '2026-11-10']);
 
     $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Dashboard')
+        ->assertInertia(fn (Assert $page) => $page->component('Shared/Dashboard')
             ->where('stats.total', 2)->where('stats.waiting', 1)->where('stats.completed', 1)->where('stats.walk_in', 1)
             ->has('adminOverview.schedules', 1)->where('adminOverview.schedules.0.id', $schedule->id)
             ->has('adminOverview.services', 1)->where('adminOverview.services.0.name', $schedule->doctor->polyclinic->name)
@@ -37,7 +37,7 @@ test('patient dashboard does not receive administrative overview', function () {
     Reservation::factory()->for($patient, 'patient')->create();
 
     $this->actingAs($patient->user)->get(route('dashboard'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Dashboard')
+        ->assertInertia(fn (Assert $page) => $page->component('Shared/Dashboard')
             ->where('adminOverview', null)->has('week', 0)->has('reservations', 1)
             ->where('reservations.0.patient_id', $patient->id)->where('stats.total', 1));
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 
 const sections = [
     {

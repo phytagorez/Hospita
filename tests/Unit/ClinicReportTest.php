@@ -1,6 +1,6 @@
 <?php
 
-use App\ClinicReport;
+use App\Support\ClinicReport;
 
 test('spreadsheet contains typed numbers and inert escaped text', function () {
     $content = (new ClinicReport)->spreadsheet([['Pasien', 'Total'], ['=HYPERLINK("bad") <script>&', 100000]]);

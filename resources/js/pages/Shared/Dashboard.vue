@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePoll } from '@inertiajs/vue3';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import AdminDashboard from '@/components/AdminDashboard.vue';
 import { schedules } from '@/routes';

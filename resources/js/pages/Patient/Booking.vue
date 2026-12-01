@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { router, useForm, usePoll } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { create, store } from '@/routes/reservations';
 import { dateLabel, money, type Schedule } from '@/types/clinic';
 

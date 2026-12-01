@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { update } from '@/routes/patient';
 import type { Patient } from '@/types/clinic';
 const props = defineProps<{ profile: Patient | null }>();

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { dateLabel, queueLabel } from '@/types/clinic';
 

@@ -19,7 +19,7 @@ class BillingController extends Controller
         $data = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
         $date = $data['date'] ?? today()->toDateString();
 
-        return Inertia::render('Billing', [
+        return Inertia::render('Admin/Billing', [
             'reservations' => Reservation::with(['patient.user', 'schedule.doctor.polyclinic', 'transaction'])->whereDate('reservation_date', $date)->where('status', 'completed')->orderBy('id')->get(),
             'date' => $date, 'revenue' => (int) Transaction::whereDate('paid_at', $date)->sum('total_amount'),
         ]);
@@ -46,6 +46,6 @@ class BillingController extends Controller
         abort_unless($request->user()->role === 'admin' || $reservation->patient_id === $request->user()->patientProfile?->id, 404);
         abort_unless($reservation->transaction()->exists(), 404);
 
-        return Inertia::render('Receipt', ['reservation' => $reservation->load(['patient.user', 'schedule.doctor.polyclinic', 'transaction'])]);
+        return Inertia::render('Shared/Receipt', ['reservation' => $reservation->load(['patient.user', 'schedule.doctor.polyclinic', 'transaction'])]);
     }
 }

@@ -20,7 +20,7 @@ class AuthController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Login', [
+        return Inertia::render('Auth/Login', [
             'googleEnabled' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
         ]);
     }

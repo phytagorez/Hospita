@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { router } from '@inertiajs/vue3';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import { reports } from '@/routes/admin';

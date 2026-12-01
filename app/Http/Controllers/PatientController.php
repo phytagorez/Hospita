@@ -16,7 +16,7 @@ class PatientController extends Controller
 {
     public function profile(Request $request): Response
     {
-        return Inertia::render('Profile', ['profile' => $request->user()->patientProfile]);
+        return Inertia::render('Patient/Profile', ['profile' => $request->user()->patientProfile]);
     }
 
     public function update(PatientProfileRequest $request): RedirectResponse
@@ -53,7 +53,7 @@ class PatientController extends Controller
                 ->orWhereHas('user', fn ($users) => $users->where('name', 'like', "%{$search}%"))))
             ->orderByDesc('id')->paginate(15)->withQueryString();
 
-        return Inertia::render('Patients', ['patients' => $patients, 'search' => $search]);
+        return Inertia::render('Admin/Patients', ['patients' => $patients, 'search' => $search]);
     }
 
     public function show(PatientProfile $patient): Response
@@ -61,6 +61,6 @@ class PatientController extends Controller
         $reservations = $patient->reservations()->with(['schedule.doctor.polyclinic', 'transaction'])
             ->orderByDesc('reservation_date')->orderByDesc('id')->paginate(15);
 
-        return Inertia::render('PatientDetail', ['patient' => $patient->load('user'), 'reservations' => $reservations]);
+        return Inertia::render('Admin/PatientDetail', ['patient' => $patient->load('user'), 'reservations' => $reservations]);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\BookingService;
+use App\Services\BookingService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ReservationRequest extends FormRequest

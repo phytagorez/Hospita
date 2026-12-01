@@ -28,7 +28,7 @@ test('paid receipt is available to its owner', function () {
     $transaction = Transaction::factory()->create();
     $reservation = $transaction->reservation;
 
-    $this->actingAs($reservation->patient->user)->get(route('reservations.receipt', $reservation))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Receipt')->where('reservation.transaction.total_amount', 100000));
+    $this->actingAs($reservation->patient->user)->get(route('reservations.receipt', $reservation))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Shared/Receipt')->where('reservation.transaction.total_amount', 100000));
 });
 
 test('reports summarize visits and revenues and export valid containers', function () {
@@ -36,7 +36,7 @@ test('reports summarize visits and revenues and export valid containers', functi
     $this->actingAs(User::factory()->admin()->create());
     $filters = ['from' => '2026-11-01', 'to' => '2026-11-30'];
 
-    $this->get(route('admin.reports', $filters))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Reports')->where('reservations.total', 1)->where('summary.0.revenue', 100000));
+    $this->get(route('admin.reports', $filters))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Admin/Reports')->where('reservations.total', 1)->where('summary.0.revenue', 100000));
     $pdf = $this->get(route('admin.reports', [...$filters, 'format' => 'pdf']))->assertOk()->assertHeader('Content-Type', 'application/pdf');
     expect($pdf->getContent())->toStartWith('%PDF-1.4')->toContain('100.000');
     $xlsx = $this->get(route('admin.reports', [...$filters, 'format' => 'xlsx']))->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

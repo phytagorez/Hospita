@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { destroy, qr, receipt } from '@/routes/reservations';
 import { dateLabel, queueLabel, type Reservation } from '@/types/clinic';

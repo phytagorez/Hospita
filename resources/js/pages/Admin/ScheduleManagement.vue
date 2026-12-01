@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';
 import { confirmAction } from '@/lib/alerts';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import {
     schedules as practice,
     store,

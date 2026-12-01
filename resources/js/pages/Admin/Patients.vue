@@ -2,7 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import { index, show } from '@/routes/admin/patients';
 import type { Patient, Pagination } from '@/types/clinic';

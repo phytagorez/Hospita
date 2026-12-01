@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import { Link, router, usePoll } from '@inertiajs/vue3';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import DatePicker from '@/components/DatePicker.vue';
 import ScheduleCards from '@/components/ScheduleCards.vue';
 import { schedules as explore } from '@/routes';

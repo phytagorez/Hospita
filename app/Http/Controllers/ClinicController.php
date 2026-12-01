@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\BookingService;
 use App\Models\DoctorSchedule;
 use App\Models\Polyclinic;
 use App\Models\Reservation;
+use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,14 +15,14 @@ class ClinicController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('Welcome', ['polyclinics' => Polyclinic::where('is_active', true)->orderBy('name')->get()]);
+        return Inertia::render('Public/Welcome', ['polyclinics' => Polyclinic::where('is_active', true)->orderBy('name')->get()]);
     }
 
     public function schedules(Request $request): Response
     {
         $activeReservation = $request->user()->patientProfile?->reservations()->pending()->orderBy('reservation_date')->first();
 
-        return Inertia::render('Schedules', [
+        return Inertia::render('Shared/Schedules', [
             'polyclinics' => Polyclinic::where('is_active', true)->orderBy('name')->get(),
             'activeReservation' => $activeReservation?->only(['id', 'booking_code', 'reservation_date']),
             ...$this->scheduleData($request),
@@ -41,7 +41,7 @@ class ClinicController extends Controller
         }
         $today = (clone $query)->whereDate('reservation_date', today())->get();
 
-        return Inertia::render('Dashboard', [
+        return Inertia::render('Shared/Dashboard', [
             'stats' => ['total' => $today->count(), 'online' => $today->where('booking_type', 'online')->count(),
                 'waiting' => $today->whereIn('status', ['waiting', 'examining'])->count(),
                 'walk_in' => $today->where('booking_type', 'walk_in')->count(), 'completed' => $today->where('status', 'completed')->count()],

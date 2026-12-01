@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\BookingService;
 use App\Models\DoctorSchedule;
 use App\Models\PatientProfile;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +20,7 @@ class QueueController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('Queue', [
+        return Inertia::render('Admin/Queue', [
             'reservations' => Reservation::with(['patient.user', 'schedule.doctor.polyclinic'])
                 ->whereDate('reservation_date', today())
                 ->orderBy('schedule_id')->orderBy('queue_number')->get(),

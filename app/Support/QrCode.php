@@ -1,6 +1,6 @@
 <?php
 
-namespace App;
+namespace App\Support;
 
 /** Encodes booking codes as ISO QR version 1, byte mode, error correction L. */
 class QrCode

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import {

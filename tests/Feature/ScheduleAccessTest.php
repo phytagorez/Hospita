@@ -17,7 +17,7 @@ test('the introduction exposes active services without exposing practice schedul
     Polyclinic::factory()->create(['is_active' => false]);
 
     $this->get(route('home'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->component('Welcome')->has('polyclinics', 1)
+        ->component('Public/Welcome')->has('polyclinics', 1)
         ->where('polyclinics.0.id', $schedule->doctor->polyclinic_id)
         ->missing('schedules')->missing('filters')->missing('activeReservation'));
 });
@@ -117,7 +117,7 @@ test('booking keeps the chosen date and only offers sessions that still have sea
     $patient = PatientProfile::factory()->create();
 
     $this->actingAs($patient->user)->get(route('reservations.create', ['date' => $date, 'schedule' => $afternoon->id]))
-        ->assertOk()->assertInertia(fn (Assert $page) => $page->component('Booking')
+        ->assertOk()->assertInertia(fn (Assert $page) => $page->component('Patient/Booking')
         ->where('date', $date)->where('scheduleId', $afternoon->id)->has('schedules', 2)
         ->where('schedules.0.id', $morning->id)->where('schedules.1.id', $afternoon->id));
 
@@ -126,7 +126,7 @@ test('booking keeps the chosen date and only offers sessions that still have sea
 });
 
 test('visitors can open the service policies without an account', function () {
-    $this->get(route('policies'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Policies'));
+    $this->get(route('policies'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Public/Policies'));
 });
 
 test('patients can choose a future half-hour slot and cannot double-book it', function () {

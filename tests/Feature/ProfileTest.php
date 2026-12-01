@@ -51,6 +51,6 @@ test('onboarding returns the patient to the date and session they chose', functi
         'phone' => '081234567890', 'address' => 'Jalan Mawar No. 1',
     ])->assertRedirect($booking);
 
-    $this->actingAs($user->fresh())->get($booking)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Booking')
+    $this->actingAs($user->fresh())->get($booking)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Patient/Booking')
         ->where('date', $date->toDateString())->where('scheduleId', $schedule->id));
 });

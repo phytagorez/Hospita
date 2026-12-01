@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { money, dateLabel, type Reservation } from '@/types/clinic';
 defineProps<{ reservation: Reservation }>();
 function print() {

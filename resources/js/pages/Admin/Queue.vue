@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { show as viewReservation } from '@/routes/reservations';
 import ClinicIcon from '@/components/ClinicIcon.vue';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { checkIn as checkInRoute, update } from '@/routes/admin/queue';
 import { walkIn } from '@/routes/admin';

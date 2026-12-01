@@ -97,11 +97,19 @@ Jika server menampilkan pesan **Vite manifest not found**, jalankan `composer de
 
 ## Struktur proyek
 
-| Lokasi                           | Isi                                                                   |
-| -------------------------------- | --------------------------------------------------------------------- |
-| [app/](app/)                     | Controller, model, validasi, logika reservasi, dan pembuatan laporan. |
-| [resources/js/](resources/js/)   | Halaman Inertia, komponen Vue, dan tipe data frontend.                |
-| [resources/css/](resources/css/) | Gaya global dan komponen visual bersama.                              |
-| [routes/web.php](routes/web.php) | Rute publik, pasien, dan admin.                                       |
-| [database/](database/)           | Migrasi, factory, dan seeder.                                         |
-| [tests/](tests/)                 | Pengujian unit dan fitur.                                             |
+| Lokasi                                               | Isi                                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [app/Http/](app/Http/)                               | Controller, middleware, dan validasi permintaan.                                                        |
+| [app/Models/](app/Models/)                           | Model Eloquent dan relasi data klinik.                                                                  |
+| [app/Services/](app/Services/)                       | Aturan bisnis dan transaksi pembuatan serta pembatalan reservasi.                                       |
+| [app/Support/](app/Support/)                         | Pembuatan kode QR dan berkas laporan PDF atau Excel.                                                    |
+| [resources/js/pages/](resources/js/pages/)           | Halaman Vue yang dirender Inertia, dikelompokkan ke `Admin`, `Auth`, `Patient`, `Public`, dan `Shared`. |
+| [resources/js/layouts/](resources/js/layouts/)       | Kerangka antarmuka Vue, termasuk navigasi.                                                              |
+| [resources/js/components/](resources/js/components/) | Komponen Vue yang digunakan oleh halaman dan layout.                                                    |
+| [resources/views/](resources/views/)                 | Kerangka HTML Blade tempat Inertia memasang aplikasi Vue.                                               |
+| [resources/css/](resources/css/)                     | Gaya global dan komponen visual bersama.                                                                |
+| [routes/web.php](routes/web.php)                     | Rute publik, pasien, dan admin.                                                                         |
+| [database/](database/)                               | Migrasi, factory, dan seeder.                                                                           |
+| [tests/](tests/)                                     | Pengujian unit dan fitur.                                                                               |
+
+Nama halaman pada respons Inertia mengikuti path relatif terhadap `resources/js/pages/`. Contohnya, rute Buat Janji memanggil controller reservasi, lalu `Inertia::render('Patient/Booking')` memuat `resources/js/pages/Patient/Booking.vue`. Folder `Shared` berisi halaman yang dapat digunakan oleh kedua peran sesuai aturan akses Laravel. Wayfinder menghasilkan modul `actions/`, `routes/`, dan `wayfinder/` di bawah `resources/js/` saat build.

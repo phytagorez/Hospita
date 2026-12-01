@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { store, update, destroy } from '@/routes/admin/master';
 import { money, type Polyclinic, type Doctor } from '@/types/clinic';

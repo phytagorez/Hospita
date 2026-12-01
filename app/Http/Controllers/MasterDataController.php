@@ -21,7 +21,7 @@ class MasterDataController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('MasterData', ['polyclinics' => Polyclinic::orderBy('name')->get(), 'doctors' => Doctor::with('polyclinic')->orderBy('name')->get()]);
+        return Inertia::render('Admin/MasterData', ['polyclinics' => Polyclinic::orderBy('name')->get(), 'doctors' => Doctor::with('polyclinic')->orderBy('name')->get()]);
     }
 
     public function schedules(Request $request): Response
@@ -29,7 +29,7 @@ class MasterDataController extends Controller
         $filters = $request->validate(['day' => ['nullable', 'integer', 'between:0,6']]);
         $day = (int) ($filters['day'] ?? today()->dayOfWeek);
 
-        return Inertia::render('ScheduleManagement', [
+        return Inertia::render('Admin/ScheduleManagement', [
             'schedules' => DoctorSchedule::with('doctor.polyclinic')->where('day_of_week', $day)->orderBy('start_time')->get(),
             'doctors' => Doctor::with('polyclinic')->orderBy('name')->get(),
             'today' => today()->toDateString(),

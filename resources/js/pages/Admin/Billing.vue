@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import ClinicLayout from '@/components/ClinicLayout.vue';
+import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { index, store } from '@/routes/admin/billing';
 import { receipt } from '@/routes/reservations';
 import { money, type Reservation } from '@/types/clinic';

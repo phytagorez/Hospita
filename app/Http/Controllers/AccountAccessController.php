@@ -26,7 +26,7 @@ class AccountAccessController extends Controller
 
     public function register(): Response
     {
-        return Inertia::render('AccountAccess', ['mode' => 'register', 'action' => route('registration.send', absolute: false)]);
+        return Inertia::render('Auth/AccountAccess', ['mode' => 'register', 'action' => route('registration.send', absolute: false)]);
     }
 
     public function sendRegistration(Request $request): RedirectResponse
@@ -68,7 +68,7 @@ class AccountAccessController extends Controller
             return redirect()->route('registration.create')->with('error', self::REGISTRATION_LINK_ERROR);
         }
 
-        return Inertia::render('AccountAccess', [
+        return Inertia::render('Auth/AccountAccess', [
             'mode' => $isConfirmation ? 'confirm' : 'complete',
             'action' => $request->getRequestUri(),
             'email' => $pending['email'] ?? $request->query('email'),
@@ -118,7 +118,7 @@ class AccountAccessController extends Controller
 
     public function forgot(): Response
     {
-        return Inertia::render('AccountAccess', ['mode' => 'forgot', 'action' => route('password.email', absolute: false)]);
+        return Inertia::render('Auth/AccountAccess', ['mode' => 'forgot', 'action' => route('password.email', absolute: false)]);
     }
 
     public function sendReset(Request $request): RedirectResponse
@@ -131,7 +131,7 @@ class AccountAccessController extends Controller
 
     public function reset(Request $request, string $token): Response
     {
-        return Inertia::render('AccountAccess', ['mode' => 'reset', 'action' => route('password.update', absolute: false), 'token' => $token, 'email' => $request->string('email')->toString()]);
+        return Inertia::render('Auth/AccountAccess', ['mode' => 'reset', 'action' => route('password.update', absolute: false), 'token' => $token, 'email' => $request->string('email')->toString()]);
     }
 
     public function update(Request $request): RedirectResponse

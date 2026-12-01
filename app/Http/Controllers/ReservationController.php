@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\BookingService;
 use App\Http\Requests\ReservationRequest;
 use App\Models\DoctorSchedule;
 use App\Models\Reservation;
-use App\QrCode;
+use App\Services\BookingService;
+use App\Support\QrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -38,7 +38,7 @@ class ReservationController extends Controller
             ->where('available', true)->values();
         $scheduleId = (int) ($data['schedule'] ?? 0);
 
-        return Inertia::render('Booking', [
+        return Inertia::render('Patient/Booking', [
             'scheduleId' => $schedules->contains('id', $scheduleId) ? $scheduleId : 0,
             'date' => $date,
             'schedules' => $schedules,
@@ -64,7 +64,7 @@ class ReservationController extends Controller
         if ($request->user()->role === 'admin') {
             $reservation->load(['patient.user', 'schedule.doctor.polyclinic']);
 
-            return Inertia::render('ReservationRecord', ['record' => [
+            return Inertia::render('Admin/ReservationRecord', ['record' => [
                 'id' => $reservation->id,
                 'name' => $reservation->patient->user->name,
                 'medicalNumber' => $reservation->patient->no_rm,
@@ -88,7 +88,7 @@ class ReservationController extends Controller
             ->where('queue_number', '<', $reservation->queue_number)
             ->where('status', '!=', 'cancelled')->count();
 
-        return Inertia::render('Ticket', ['reservation' => $reservation, 'estimate' => $reservation->appointment_time === null ? $start->copy()->addMinutes((int) ($patientsAhead * $duration / $reservation->schedule->max_quota))->format('H:i') : null, 'canCancel' => $request->user()->role === 'patient' && $reservation->status === 'booked' && $reservation->appointmentStartsAt()->gt(now())]);
+        return Inertia::render('Patient/Ticket', ['reservation' => $reservation, 'estimate' => $reservation->appointment_time === null ? $start->copy()->addMinutes((int) ($patientsAhead * $duration / $reservation->schedule->max_quota))->format('H:i') : null, 'canCancel' => $request->user()->role === 'patient' && $reservation->status === 'booked' && $reservation->appointmentStartsAt()->gt(now())]);
     }
 
     public function destroy(Request $request, Reservation $reservation, BookingService $booking): RedirectResponse
@@ -101,7 +101,7 @@ class ReservationController extends Controller
 
     public function history(Request $request): Response
     {
-        return Inertia::render('History', ['reservations' => Reservation::with(['schedule.doctor.polyclinic', 'transaction'])->where('patient_id', $request->user()->patientProfile->id ?? 0)->orderByDesc('reservation_date')->orderByDesc('id')->paginate(12)]);
+        return Inertia::render('Patient/History', ['reservations' => Reservation::with(['schedule.doctor.polyclinic', 'transaction'])->where('patient_id', $request->user()->patientProfile->id ?? 0)->orderByDesc('reservation_date')->orderByDesc('id')->paginate(12)]);
     }
 
     public function qr(Request $request, Reservation $reservation, QrCode $qr): HttpResponse
