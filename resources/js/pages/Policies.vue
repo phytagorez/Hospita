@@ -66,7 +66,7 @@ const sections = [
         entries: [
             [
                 'Pemesanan',
-                'Jadwal tersedia hingga 30 hari ke depan. Kuota diperiksa ulang ketika reservasi dikirim. Setiap pasien dapat memiliki satu janji aktif.',
+                'Jadwal tersedia hingga 7 hari ke depan. Kuota diperiksa ulang ketika reservasi dikirim. Setiap pasien dapat memiliki satu janji aktif.',
             ],
             [
                 'Kedatangan dan tiket',

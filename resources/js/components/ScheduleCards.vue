@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { create, show } from '@/routes/reservations';
 import { money, type Schedule } from '@/types/clinic';
 
@@ -13,25 +14,38 @@ const page = usePage();
 
 <template>
     <div
-        class="grid gap-5 @min-[35rem]/content:grid-cols-2 @min-[55rem]/content:grid-cols-3 @min-[76rem]/content:grid-cols-4"
+        class="grid auto-rows-fr gap-4 @min-[35rem]/content:grid-cols-2 @min-[55rem]/content:grid-cols-3 @min-[76rem]/content:grid-cols-4"
     >
         <article
             v-for="schedule in schedules"
+            v-scroll-reveal
             :key="schedule.id"
             :class="[
-                'card flex flex-col gap-5',
+                'card flex flex-col gap-4',
                 schedule.available
                     ? 'border-blue-200 dark:border-blue-800'
                     : 'bg-slate-50/70 dark:bg-slate-900/70',
             ]"
         >
             <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="polyclinic-icon size-9">
+                        <PolyclinicIcon
+                            :name="schedule.doctor.polyclinic.name"
+                            :size="18"
+                        />
+                    </span>
+                    <p
+                        class="text-xs font-semibold text-blue-800 dark:text-blue-300"
+                    >
+                        Poli {{ schedule.doctor.polyclinic.name }}
+                    </p>
+                </div>
                 <span
-                    class="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-300"
-                    >Poli {{ schedule.doctor.polyclinic.name }}</span
-                ><span class="text-xs text-slate-400">{{
-                    schedule.doctor.polyclinic.room_location
-                }}</span>
+                    class="shrink-0 pt-2 text-xs text-slate-500 dark:text-slate-400"
+                >
+                    {{ schedule.doctor.polyclinic.room_location }}
+                </span>
             </div>
             <div class="flex items-center gap-4">
                 <img
@@ -111,7 +125,7 @@ const page = usePage();
                             create({ query: { schedule: schedule.id, date } })
                         "
                         class="btn text-xs"
-                        >Buat janji ↗</Link
+                        >Buat janji</Link
                     >
                     <button
                         v-else

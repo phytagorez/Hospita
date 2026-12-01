@@ -31,7 +31,7 @@ function submit() {
 <template>
     <ClinicLayout
         title="Kasir administrasi"
-        description="Catat pembayaran setelah pemeriksaan selesai. Verifikasi pembayaran tunai / QRIS sebelum mencatat pelunasan."
+        description="Verifikasi dan catat pembayaran setelah pemeriksaan."
     >
         <div class="clinic-grid mb-7 gap-5 [--clinic-column-min:12rem]">
             <div class="card">
@@ -130,7 +130,7 @@ function submit() {
                 class="btn self-start"
                 :disabled="form.processing || !verified"
             >
-                Konfirmasi pelunasan →
+                Konfirmasi pelunasan
             </button>
         </form>
         <div
@@ -178,7 +178,7 @@ function submit() {
                                 v-if="item.transaction"
                                 :href="receipt(item.id)"
                                 class="text-xs font-semibold text-blue-700 dark:text-blue-400"
-                                >Cetak nota ↗</Link
+                                >Cetak nota</Link
                             ><button
                                 v-else
                                 class="btn-secondary text-xs"

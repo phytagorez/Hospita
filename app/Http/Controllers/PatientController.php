@@ -21,19 +21,22 @@ class PatientController extends Controller
 
     public function update(PatientProfileRequest $request): RedirectResponse
     {
-        DB::transaction(function () use ($request) {
+        $existingProfile = DB::transaction(function () use ($request): bool {
             $user = User::lockForUpdate()->findOrFail($request->user()->id);
             $profile = $user->patientProfile;
             if ($profile) {
                 $profile->update($request->safe()->only(['phone', 'address']));
-            } else {
-                PatientProfile::create([...$request->validated(), 'user_id' => $user->id, 'no_rm' => 'RM-'.Str::upper((string) Str::ulid())]);
+
+                return true;
             }
+            PatientProfile::create([...$request->validated(), 'user_id' => $user->id, 'no_rm' => 'RM-'.Str::upper((string) Str::ulid())]);
+
+            return false;
         });
 
         $booking = $request->session()->pull('pending_booking', []);
         $destination = $booking === []
-            ? redirect()->route('dashboard')
+            ? redirect()->route($existingProfile ? 'patient.profile' : 'dashboard')
             : redirect()->route('reservations.create', $booking);
 
         return $destination->with('success', 'Profil pasien berhasil disimpan.');

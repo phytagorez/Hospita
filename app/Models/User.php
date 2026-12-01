@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -26,6 +27,16 @@ use Illuminate\Support\Carbon;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    /** @param Builder<User> $query */
+    public static function passwordAccountFilter(Builder $query): void
+    {
+        $query->whereNull('google_id')->where(function (Builder $eligible): void {
+            $eligible->where('role', 'admin')->orWhere(function (Builder $patient): void {
+                $patient->where('role', 'patient')->whereNotNull('email_verified_at');
+            });
+        });
+    }
+
     protected $attributes = ['role' => 'patient'];
 
     /** @return HasOne<PatientProfile, $this> */

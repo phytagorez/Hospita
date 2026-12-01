@@ -32,6 +32,7 @@ export type Schedule = {
     is_active: boolean;
     closed_date: string | null;
     remaining?: number;
+    available_slots?: string[];
     available?: boolean;
     unavailable_reason?: string | null;
 };
@@ -65,6 +66,7 @@ export type Reservation = {
     schedule_id: number;
     schedule: Schedule;
     reservation_date: string;
+    appointment_time: string | null;
     queue_number: number;
     complaint: string;
     booking_type: string;

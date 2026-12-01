@@ -19,7 +19,7 @@ test('identity fields are immutable but phone and address are editable', functio
     $this->actingAs($patient->user);
 
     $this->put(route('patient.update'), ['nik' => '1111111111111111', 'phone' => '089876543210', 'address' => 'Jalan Baru nomor 2'])->assertSessionHasErrors(['nik']);
-    $this->put(route('patient.update'), ['phone' => '089876543210', 'address' => 'Jalan Baru nomor 2'])->assertSessionHasNoErrors();
+    $this->put(route('patient.update'), ['phone' => '089876543210', 'address' => 'Jalan Baru nomor 2'])->assertRedirect(route('patient.profile'))->assertSessionHasNoErrors();
     $this->assertDatabaseHas('patient_profiles', ['id' => $patient->id, 'nik' => $patient->nik, 'phone' => '089876543210', 'address' => 'Jalan Baru nomor 2']);
 });
 

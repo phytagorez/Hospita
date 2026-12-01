@@ -23,23 +23,51 @@ test('admin can log in and log out', function () {
 });
 
 test('invalid credentials are rejected and attempts are throttled', function () {
+    $this->freezeTime();
     $admin = User::factory()->admin()->create();
+    $credentials = ['email' => $admin->email, 'password' => 'wrong'];
 
-    for ($i = 0; $i < 5; $i++) {
-        $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'wrong'])->assertSessionHasErrors(['email' => 'Email atau kata sandi tidak sesuai.']);
+    for ($i = 0; $i < 2; $i++) {
+        $this->post(route('login.store'), $credentials)->assertSessionHasErrors(['email' => 'Email atau kata sandi tidak sesuai.']);
     }
-    $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'wrong'])->assertTooManyRequests();
+    $message = 'Terlalu banyak percobaan masuk. Coba lagi dalam 60 detik.';
+    $this->post(route('login.store'), $credentials)
+        ->assertSessionHasErrors(['email' => $message])
+        ->assertSessionHas('error', $message);
+
+    $credentials['password'] = 'password';
+    $this->post(route('login.store'), $credentials, ['X-Inertia' => 'true'])
+        ->assertSessionHasErrors(['email' => $message])
+        ->assertSessionHas('error', $message);
+    $this->postJson(route('login.store'), $credentials)->assertTooManyRequests()->assertHeader('Retry-After', '60');
+    $this->assertGuest();
+
+    $this->travel(60)->seconds();
+    $this->post(route('login.store'), $credentials)->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($admin);
+});
+
+test('password login limits requests from the same IP across email addresses', function () {
+    $this->freezeTime();
+
+    for ($i = 0; $i < 20; $i++) {
+        $this->post(route('login.store'), ['email' => "attempt{$i}@example.com", 'password' => 'wrong'])
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi tidak sesuai.']);
+    }
+
+    $this->postJson(route('login.store'), ['email' => 'another@example.com', 'password' => 'wrong'])
+        ->assertTooManyRequests()->assertHeader('Retry-After', '60');
     $this->assertGuest();
 });
 
-test('patient password login is restricted to local environments', function () {
-    $user = User::factory()->create();
+test('patients without verified email cannot sign in with a password', function () {
+    $user = User::factory()->unverified()->create();
 
     $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors(['email']);
     $this->assertGuest();
     $this->app['env'] = 'local';
-    $this->withSession(['_token' => 'local-test-token'])->post(route('login.store'), ['email' => $user->email, 'password' => 'password', '_token' => 'local-test-token'])->assertRedirect(route('dashboard'));
-    $this->assertAuthenticatedAs($user);
+    $this->withSession(['_token' => 'local-test-token'])->post(route('login.store'), ['email' => $user->email, 'password' => 'password', '_token' => 'local-test-token'])->assertSessionHasErrors(['email']);
+    $this->assertGuest();
 });
 
 test('patients cannot access administrative pages', function (string $route) {

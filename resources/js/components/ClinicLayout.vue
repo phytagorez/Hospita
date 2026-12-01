@@ -14,7 +14,7 @@ import { index as patients } from '@/routes/admin/patients';
 import { index as billing } from '@/routes/admin/billing';
 import { reports } from '@/routes/admin';
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         title: string;
         eyebrow?: string;
@@ -25,6 +25,14 @@ withDefaults(
 );
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const workspace = computed(() => Boolean(user.value && !props.publicPage));
+const isAccountPage = computed(() => {
+    const path = page.url.split('?')[0];
+    return (
+        path === login().url ||
+        /^\/(daftar|lupa-kata-sandi|atur-ulang-kata-sandi)(\/|$)/.test(path)
+    );
+});
 const drawerOpen = ref(false);
 const desktopSidebar = ref(true);
 const sidebar = ref<HTMLElement>();
@@ -161,7 +169,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
 
 <template>
     <div
-        class="clinic-shell min-h-screen bg-[#f4f7fd] text-slate-800 dark:bg-slate-950 dark:text-slate-100"
+        class="clinic-shell min-h-screen bg-[#f3f6fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100"
     >
         <Head :title="title" />
         <a
@@ -188,23 +196,25 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
             @pointerup="closeDrawerOnBackdrop"
         >
             <div
-                class="mb-6 flex h-[72px] shrink-0 items-center gap-2 border-b border-slate-100 px-1 dark:border-slate-800"
+                class="mb-4 flex h-16 shrink-0 items-center gap-2 border-b border-slate-100 px-1 dark:border-slate-800"
             >
                 <Link
                     :href="home()"
                     aria-label="Beranda Hospia"
                     class="flex min-w-0 items-center gap-2.5"
                 >
-                    <span
-                        class="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-700 text-white"
-                    >
-                        <ClinicIcon name="plus" :size="24" />
-                    </span>
+                    <img
+                        class="clinic-logo"
+                        src="/images/hospia-mark.png"
+                        alt=""
+                        width="192"
+                        height="192"
+                    />
                     <span
                         class="text-xl font-extrabold tracking-tight text-slate-950 dark:text-white"
                         :class="{ 'lg:sr-only': compact }"
                     >
-                        Hospia<span class="text-blue-600">.</span>
+                        Hospia
                     </span>
                 </Link>
                 <button
@@ -215,7 +225,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                     autofocus
                     @click="closeDrawer"
                 >
-                    ×
+                    <ClinicIcon name="close" :size="19" />
                 </button>
             </div>
             <p
@@ -232,10 +242,10 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                     :title="compact ? item.title : undefined"
                     :aria-current="active(item.route.url) ? 'page' : undefined"
                     :class="[
-                        'flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+                        'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-blue-600',
                         compact ? 'lg:justify-center lg:px-0' : '',
                         active(item.route.url)
-                            ? 'bg-blue-50 font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-200'
+                            ? 'bg-blue-700 font-semibold text-white dark:bg-blue-600'
                             : 'hover:bg-slate-100 hover:text-blue-800 dark:hover:bg-slate-800 dark:hover:text-blue-200',
                     ]"
                     @click="closeDrawer"
@@ -251,7 +261,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
             >
                 <button
                     type="button"
-                    class="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                    class="flex h-11 w-full items-center gap-3 rounded-lg bg-rose-50 px-3 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-rose-600 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-950"
                     :class="{ 'lg:justify-center lg:px-0': compact }"
                     :title="compact ? 'Keluar dari akun' : undefined"
                     @click="router.post(logout().url)"
@@ -271,11 +281,11 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
             "
         >
             <header
-                class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 print:hidden"
+                class="sticky top-0 z-20 border-b border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 print:hidden"
             >
                 <div
                     :class="[
-                        'clinic-frame mx-auto flex min-h-16 items-center justify-between gap-2 py-2 sm:min-h-[72px] sm:gap-4',
+                        'clinic-frame mx-auto flex min-h-16 items-center justify-between gap-2 py-2 sm:gap-4',
                         publicPage || !user
                             ? 'max-w-[88rem]'
                             : 'max-w-[112rem]',
@@ -286,13 +296,16 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                         :href="home()"
                         class="flex shrink-0 items-center gap-2.5"
                     >
-                        <span
-                            class="grid size-10 place-items-center rounded-xl bg-blue-700 text-white"
-                            ><ClinicIcon name="plus" :size="27"
-                        /></span>
+                        <img
+                            class="clinic-logo"
+                            src="/images/hospia-mark.png"
+                            alt=""
+                            width="192"
+                            height="192"
+                        />
                         <span
                             class="text-2xl font-bold tracking-tight text-blue-950 dark:text-white"
-                            >Hospia<span class="text-blue-500">.</span></span
+                            >Hospia</span
                         >
                     </Link>
                     <div
@@ -323,27 +336,16 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                             aria-controls="clinic-sidebar"
                             @click="toggleSidebar"
                         >
-                            <span aria-hidden="true">{{
-                                compact ? '›' : '‹'
-                            }}</span>
+                            <ClinicIcon name="sidebar" :size="18" />
                         </button>
-                        <div>
-                            <p class="text-sm font-semibold">
-                                {{
-                                    user.role === 'admin'
-                                        ? 'Ruang administrasi'
-                                        : 'Ruang pasien'
-                                }}
-                            </p>
-                            <p
-                                class="mt-1 hidden text-xs text-slate-400 sm:block"
-                            >
-                                {{ todayLabel }}
-                            </p>
-                        </div>
+                        <h1
+                            class="min-w-0 text-base font-semibold tracking-tight sm:text-xl"
+                        >
+                            {{ title }}
+                        </h1>
                     </div>
                     <nav
-                        v-if="publicPage || !user"
+                        v-if="!workspace && !isAccountPage"
                         class="hidden items-center gap-4 text-sm text-slate-500 md:flex lg:gap-8"
                         aria-label="Navigasi informasi"
                     >
@@ -396,29 +398,44 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                         </div>
                     </div>
                     <Link
-                        v-else
+                        v-else-if="!isAccountPage"
                         :href="user ? dashboard() : login()"
                         class="btn shrink-0 px-3 sm:px-5"
-                        >{{ user ? 'Dashboard saya' : 'Masuk / Daftar'
-                        }}<ClinicIcon name="arrow" :size="16"
-                    /></Link>
+                        >{{ user ? 'Dashboard saya' : 'Masuk / Daftar' }}</Link
+                    >
                 </div>
             </header>
             <main
-                :id="publicPage ? 'clinic-content' : undefined"
-                :tabindex="publicPage ? -1 : undefined"
+                id="clinic-content"
+                tabindex="-1"
                 :class="[
                     'clinic-frame @container/content mx-auto min-w-0 scroll-mt-24 py-[clamp(1.25rem,2.5vw,2.75rem)] print:px-0',
                     publicPage ? 'max-w-[88rem]' : 'max-w-[112rem]',
                 ]"
             >
-                <div v-if="!publicPage" class="mb-7 print:hidden">
+                <div
+                    v-if="workspace"
+                    class="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 print:hidden"
+                >
+                    <p
+                        v-if="description"
+                        class="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400"
+                    >
+                        {{ description }}
+                    </p>
+                    <span
+                        class="ml-auto text-xs font-medium text-slate-500 dark:text-slate-400"
+                        >{{ todayLabel }}</span
+                    >
+                </div>
+                <div
+                    v-else-if="!publicPage && !isAccountPage"
+                    class="mb-7 print:hidden"
+                >
                     <p v-if="eyebrow" class="section-kicker mb-2">
                         {{ eyebrow }}
                     </p>
                     <h1
-                        id="clinic-content"
-                        tabindex="-1"
                         class="scroll-mt-24 text-[clamp(1.5rem,1.1rem+1.25cqi,2.25rem)] font-semibold tracking-tight"
                     >
                         {{ title }}

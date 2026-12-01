@@ -14,6 +14,8 @@ defineProps<{
         startTime: string;
         endTime: string;
         queueNumber: number;
+        bookingCode: string;
+        appointmentTime: string | null;
         status: string;
         complaint: string;
     };
@@ -85,6 +87,18 @@ function printRecord() {
                     <dt class="text-slate-500">Nomor antrean</dt>
                     <dd class="mt-1 font-semibold">
                         {{ queueLabel(record.queueNumber) }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-slate-500">Kode booking</dt>
+                    <dd class="mt-1 font-mono font-semibold">
+                        {{ record.bookingCode }}
+                    </dd>
+                </div>
+                <div v-if="record.appointmentTime">
+                    <dt class="text-slate-500">Jam janji</dt>
+                    <dd class="mt-1 font-semibold">
+                        {{ record.appointmentTime.slice(0, 5) }} WIB
                     </dd>
                 </div>
                 <div class="@min-[36rem]/content:col-span-2">

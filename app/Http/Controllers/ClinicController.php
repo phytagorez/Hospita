@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\BookingService;
 use App\Models\DoctorSchedule;
 use App\Models\Polyclinic;
 use App\Models\Reservation;
@@ -88,7 +89,7 @@ class ClinicController extends Controller
     private function scheduleData(Request $request): array
     {
         $data = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(30)->toDateString()],
+            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()],
             'polyclinic' => ['nullable', 'integer', 'exists:polyclinics,id'],
         ]);
         $date = $data['date'] ?? today()->toDateString();
@@ -98,6 +99,6 @@ class ClinicController extends Controller
             ->get()->map(fn (DoctorSchedule $schedule) => $schedule->availabilityOn($date))
             ->sortByDesc('available')->values();
 
-        return ['schedules' => $schedules, 'filters' => ['date' => $date, 'polyclinic' => $data['polyclinic'] ?? ''], 'today' => today()->toDateString(), 'maxDate' => today()->addDays(30)->toDateString()];
+        return ['schedules' => $schedules, 'filters' => ['date' => $date, 'polyclinic' => $data['polyclinic'] ?? ''], 'today' => today()->toDateString(), 'maxDate' => today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()];
     }
 }

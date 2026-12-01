@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
+import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import { index as queue } from '@/routes/admin/queue';
@@ -51,14 +52,14 @@ const cards = computed(() => [
         value: props.stats.completed,
         detail: 'Pemeriksaan telah selesai',
         icon: 'check',
-        color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300',
+        color: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
     },
     {
         label: 'Pasien walk-in',
         value: props.stats.walk_in,
         detail: 'Pendaftaran langsung di klinik',
         icon: 'ticket',
-        color: 'bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300',
+        color: 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
     },
 ]);
 const distribution = computed(() => [
@@ -95,25 +96,17 @@ const isClosed = (schedule: Schedule) =>
 </script>
 
 <template>
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs text-slate-400">
-            <span class="relative flex size-2"
-                ><span
-                    class="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-40 motion-reduce:animate-none" /><span
-                    class="relative size-2 rounded-full bg-blue-500" /></span
-            >Diperbarui otomatis setiap 10 detik<span
-                class="mx-1 hidden text-slate-300 sm:inline"
-                >|</span
-            ><span class="hidden sm:inline">{{ overview.date }} · WIB</span>
-        </div>
-        <Link :href="queue()" class="btn py-2.5"
-            ><ClinicIcon name="plus" :size="16" />Buka meja antrean</Link
-        >
+    <div class="mb-4 flex justify-end">
+        <Link :href="queue()" class="btn">Buka meja antrean</Link>
     </div>
     <div
         class="mb-6 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
     >
-        <article v-for="card in cards" :key="card.label" class="card !p-5">
+        <article
+            v-for="card in cards"
+            :key="card.label"
+            class="card flex flex-col !p-5"
+        >
             <div class="flex items-center gap-4">
                 <span
                     :class="[
@@ -132,7 +125,7 @@ const isClosed = (schedule: Schedule) =>
                 </div>
             </div>
             <p
-                class="mt-4 border-t border-slate-100 pt-3 text-[10px] text-slate-400 dark:border-slate-800"
+                class="mt-3 border-t border-slate-100 pt-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
             >
                 {{ card.detail }}
             </p>
@@ -140,12 +133,10 @@ const isClosed = (schedule: Schedule) =>
     </div>
 
     <div
-        class="grid items-start gap-5 @min-[43rem]/content:grid-cols-2 @min-[64rem]/content:grid-cols-12"
+        v-scroll-reveal
+        class="mb-5 grid gap-4 @min-[43rem]/content:grid-cols-2"
     >
-        <section
-            class="card @min-[64rem]/content:col-span-6"
-            aria-labelledby="overview-title"
-        >
+        <section class="card flex flex-col" aria-labelledby="overview-title">
             <div class="flex items-center justify-between">
                 <h2 id="overview-title" class="text-sm font-semibold">
                     Status kunjungan
@@ -155,7 +146,7 @@ const isClosed = (schedule: Schedule) =>
                     >Hari ini</span
                 >
             </div>
-            <ul class="mt-5 space-y-4">
+            <ul class="my-4 flex flex-1 flex-col justify-evenly gap-3">
                 <li v-for="item in distribution" :key="item.label">
                     <div class="mb-1.5 flex justify-between gap-3 text-xs">
                         <span>{{ item.label }}</span>
@@ -178,15 +169,14 @@ const isClosed = (schedule: Schedule) =>
                     </div>
                 </li>
             </ul>
-            <p class="mt-4 text-[9px] leading-5 text-slate-400">
+            <p
+                class="mt-auto text-xs leading-5 text-slate-500 dark:text-slate-400"
+            >
                 Status lainnya mencakup dipesan, dilewati, dan dibatalkan.
             </p>
         </section>
 
-        <section
-            class="card @min-[64rem]/content:col-span-6"
-            aria-labelledby="chart-title"
-        >
+        <section class="card flex flex-col" aria-labelledby="chart-title">
             <div class="flex items-start justify-between">
                 <div>
                     <h2 id="chart-title" class="text-sm font-semibold">
@@ -199,7 +189,7 @@ const isClosed = (schedule: Schedule) =>
                 <Link
                     :href="reports()"
                     class="text-[11px] font-medium text-blue-700 dark:text-blue-300"
-                    >Laporan →</Link
+                    >Laporan</Link
                 >
             </div>
             <div class="mt-4 flex items-baseline gap-2">
@@ -210,7 +200,7 @@ const isClosed = (schedule: Schedule) =>
             </div>
             <svg
                 viewBox="0 0 420 180"
-                class="mt-3 h-44 w-full overflow-visible"
+                class="mt-2 h-32 w-full overflow-visible sm:h-40"
                 role="img"
                 :aria-label="
                     week
@@ -268,9 +258,13 @@ const isClosed = (schedule: Schedule) =>
                 </g>
             </svg>
         </section>
+    </div>
 
+    <div
+        class="grid gap-4 @min-[47rem]/content:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
+    >
         <section
-            class="card !p-0 @min-[64rem]/content:col-span-5"
+            class="card flex flex-col !p-0"
             aria-labelledby="schedule-title"
         >
             <div
@@ -286,21 +280,22 @@ const isClosed = (schedule: Schedule) =>
                 </div>
                 <Link
                     :href="management()"
-                    aria-label="Kelola seluruh jadwal dokter"
-                    class="text-blue-700 dark:text-blue-300"
-                    ><ClinicIcon name="arrow" :size="17"
-                /></Link>
+                    class="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300"
+                    >Kelola jadwal</Link
+                >
             </div>
-            <div class="px-5">
+            <div class="flex-1 px-5">
                 <div
                     v-for="schedule in overview.schedules.slice(0, 5)"
                     :key="schedule.id"
-                    class="flex items-center gap-3 border-b border-slate-100 py-4 last:border-0 dark:border-slate-800"
+                    class="flex items-center gap-3 border-b border-slate-100 py-3 last:border-0 dark:border-slate-800"
                 >
-                    <span
-                        class="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-50 text-blue-600 dark:bg-slate-800 dark:text-blue-300"
-                        ><ClinicIcon name="doctor" :size="18"
-                    /></span>
+                    <span class="polyclinic-icon size-9">
+                        <PolyclinicIcon
+                            :name="schedule.doctor.polyclinic.name"
+                            :size="18"
+                        />
+                    </span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-xs font-semibold">
                             {{ schedule.doctor.name }}
@@ -335,7 +330,7 @@ const isClosed = (schedule: Schedule) =>
                 </div>
                 <p
                     v-if="!overview.schedules.length"
-                    class="flex min-h-72 items-center justify-center px-3 py-12 text-center text-xs leading-6 text-slate-400"
+                    class="px-3 py-8 text-center text-xs leading-6 text-slate-400"
                 >
                     Belum ada jadwal praktik aktif untuk hari ini.
                 </p>
@@ -348,103 +343,102 @@ const isClosed = (schedule: Schedule) =>
             >
         </section>
 
-        <section
-            class="card @min-[64rem]/content:col-span-4"
-            aria-labelledby="services-title"
+        <div
+            class="grid content-start gap-4 @min-[47rem]/content:grid-rows-[auto_1fr]"
         >
-            <h2 id="services-title" class="text-sm font-semibold">
-                Kunjungan per poli
-            </h2>
-            <p class="mt-1 text-[10px] text-slate-400">
-                Berdasarkan reservasi hari ini
-            </p>
-            <div class="mt-7 space-y-5">
-                <div
-                    v-for="service in overview.services.slice(0, 5)"
-                    :key="service.name"
-                >
-                    <div class="mb-2 flex justify-between gap-3 text-[11px]">
-                        <span class="text-slate-500 dark:text-slate-400">{{
-                            service.name
-                        }}</span
-                        ><span class="font-semibold">{{ service.count }}</span>
-                    </div>
+            <section class="card" aria-labelledby="services-title">
+                <h2 id="services-title" class="text-sm font-semibold">
+                    Kunjungan per poli
+                </h2>
+                <p class="mt-1 text-[10px] text-slate-400">
+                    Berdasarkan reservasi hari ini
+                </p>
+                <div class="mt-4 space-y-3">
                     <div
-                        class="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                        v-for="service in overview.services.slice(0, 5)"
+                        :key="service.name"
                     >
                         <div
-                            class="h-full rounded-full bg-blue-500"
-                            :style="{
-                                width: `${(service.count / Math.max(1, stats.total)) * 100}%`,
-                            }"
-                        />
-                    </div>
-                </div>
-                <p
-                    v-if="!overview.services.length"
-                    class="py-10 text-center text-xs leading-6 text-slate-400"
-                >
-                    Belum ada kunjungan hari ini.
-                </p>
-            </div>
-        </section>
-
-        <section
-            class="rounded-2xl bg-blue-900 p-5 text-white @min-[64rem]/content:col-span-3"
-            aria-labelledby="monitor-title"
-        >
-            <div class="flex items-center justify-between">
-                <h2 id="monitor-title" class="text-sm font-semibold">
-                    Sedang diperiksa
-                </h2>
-                <span
-                    class="flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-[8px] tracking-widest text-blue-100"
-                    ><span class="size-1 rounded-full bg-blue-300" />LIVE</span
-                >
-            </div>
-            <div
-                v-if="monitor.length"
-                class="mt-5 max-h-56 space-y-3 overflow-auto"
-            >
-                <div
-                    v-for="item in monitor"
-                    :key="item.id"
-                    class="rounded-xl border border-white/10 bg-white/5 p-3"
-                >
-                    <div class="flex items-center justify-between gap-3">
-                        <strong class="font-mono text-3xl">{{
-                            queueLabel(item.number)
-                        }}</strong
-                        ><span class="text-right text-[11px] text-blue-100"
-                            >Poli {{ item.polyclinic }}</span
+                            class="mb-2 flex justify-between gap-3 text-[11px]"
                         >
+                            <span class="text-slate-500 dark:text-slate-400">{{
+                                service.name
+                            }}</span
+                            ><span class="font-semibold">{{
+                                service.count
+                            }}</span>
+                        </div>
+                        <div
+                            class="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                        >
+                            <div
+                                class="h-full rounded-full bg-blue-500"
+                                :style="{
+                                    width: `${(service.count / Math.max(1, stats.total)) * 100}%`,
+                                }"
+                            />
+                        </div>
                     </div>
-                    <p class="mt-2 text-[10px] text-blue-100/60">
-                        {{ item.doctor }} · {{ item.room }}
+                    <p
+                        v-if="!overview.services.length"
+                        class="py-2 text-xs leading-6 text-slate-400"
+                    >
+                        Belum ada kunjungan hari ini.
                     </p>
                 </div>
-            </div>
-            <div
-                v-else
-                class="flex min-h-48 flex-col items-center justify-center text-center"
+            </section>
+
+            <section
+                class="flex flex-col rounded-xl bg-blue-900 p-5 text-white"
+                aria-labelledby="monitor-title"
             >
-                <ClinicIcon name="doctor" :size="30" class="text-blue-200/40" />
-                <p class="mt-4 text-xs text-blue-100">
-                    Belum ada pemeriksaan aktif
-                </p>
-                <p class="mt-2 text-[10px] leading-6 text-blue-100/50">
-                    Nomor tampil saat petugas memanggil pasien.
-                </p>
-            </div>
-            <Link
-                :href="queue()"
-                class="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-blue-100"
-                >Kelola antrean<ClinicIcon name="arrow" :size="15"
-            /></Link>
-        </section>
+                <div class="flex items-center justify-between">
+                    <h2 id="monitor-title" class="text-sm font-semibold">
+                        Sedang diperiksa
+                    </h2>
+                </div>
+                <div
+                    v-if="monitor.length"
+                    class="mt-5 max-h-56 space-y-3 overflow-auto"
+                >
+                    <div
+                        v-for="item in monitor"
+                        :key="item.id"
+                        class="rounded-xl border border-white/10 bg-white/5 p-3"
+                    >
+                        <div class="flex items-center justify-between gap-3">
+                            <strong class="font-mono text-3xl">{{
+                                queueLabel(item.number)
+                            }}</strong
+                            ><span class="text-right text-[11px] text-blue-100"
+                                >Poli {{ item.polyclinic }}</span
+                            >
+                        </div>
+                        <p class="mt-2 text-[10px] text-blue-100/60">
+                            {{ item.doctor }} · {{ item.room }}
+                        </p>
+                    </div>
+                </div>
+                <div v-else class="my-3 flex flex-1 items-center gap-3">
+                    <ClinicIcon
+                        name="doctor"
+                        :size="30"
+                        class="text-blue-200/40"
+                    />
+                    <p class="text-sm text-blue-100">
+                        Belum ada pemeriksaan aktif.
+                    </p>
+                </div>
+                <Link
+                    :href="queue()"
+                    class="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-blue-100"
+                    >Kelola antrean</Link
+                >
+            </section>
+        </div>
     </div>
 
-    <section class="mt-7">
+    <section v-scroll-reveal class="mt-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-semibold">Detail reservasi aktif</h2>
             <span class="text-[10px] text-slate-400"

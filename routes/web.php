@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountAccessController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ClinicController;
@@ -18,6 +19,14 @@ Route::get('/jadwal', [ClinicController::class, 'schedules'])->middleware('auth'
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:clinic-login')->name('login.store');
+    Route::get('/daftar', [AccountAccessController::class, 'register'])->name('registration.create');
+    Route::post('/daftar', [AccountAccessController::class, 'sendRegistration'])->middleware('throttle:5,1,registration')->name('registration.send');
+    Route::get('/daftar/konfirmasi', [AccountAccessController::class, 'completeRegistration'])->middleware('signed:relative')->name('registration.complete');
+    Route::post('/daftar/konfirmasi', [AccountAccessController::class, 'store'])->middleware(['signed:relative', 'throttle:5,1,registration-complete'])->name('registration.store');
+    Route::get('/lupa-kata-sandi', [AccountAccessController::class, 'forgot'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [AccountAccessController::class, 'sendReset'])->middleware('throttle:5,1,password-email')->name('password.email');
+    Route::get('/atur-ulang-kata-sandi/{token}', [AccountAccessController::class, 'reset'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [AccountAccessController::class, 'update'])->middleware('throttle:5,1,password-reset')->name('password.update');
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('google.callback');
 });

@@ -34,11 +34,7 @@ usePoll(10000, {
 </script>
 <template>
     <ClinicLayout
-        :title="
-            $page.props.auth.user?.role === 'admin'
-                ? 'Ringkasan operasional'
-                : 'Halo, ' + $page.props.auth.user?.name.split(' ')[0] + '.'
-        "
+        title="Dashboard"
         :description="
             $page.props.auth.user?.role === 'admin'
                 ? 'Pantau kunjungan dan aktivitas klinik hari ini dalam satu tampilan.'
@@ -54,11 +50,8 @@ usePoll(10000, {
             :overview="adminOverview"
         />
         <template v-else>
-            <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
-                <span class="flex items-center gap-2 text-xs text-slate-500"
-                    ><span class="size-2 rounded-full bg-blue-500"></span> Data
-                    diperbarui setiap 10 detik · WIB</span
-                ><Link
+            <div class="mb-4 flex flex-wrap justify-end gap-3">
+                <Link
                     :href="
                         $page.props.auth.user?.role === 'admin'
                             ? queue()
@@ -67,13 +60,13 @@ usePoll(10000, {
                     class="btn"
                     >{{
                         $page.props.auth.user?.role === 'admin'
-                            ? 'Buka meja antrean →'
-                            : '+ Buat janji baru'
+                            ? 'Buka meja antrean'
+                            : 'Buat janji baru'
                     }}</Link
                 >
             </div>
             <div
-                class="mb-8 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
+                class="mb-5 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
             >
                 <div
                     v-for="item in [
@@ -95,7 +88,7 @@ usePoll(10000, {
                         {
                             label:
                                 $page.props.auth.user?.role === 'admin'
-                                    ? 'Pasien walk-in'
+                                    ? 'Pasien datang langsung'
                                     : 'Booking online',
                             value:
                                 $page.props.auth.user?.role === 'admin'
@@ -105,23 +98,25 @@ usePoll(10000, {
                         },
                     ]"
                     :key="item.label"
-                    class="card"
+                    class="card flex flex-col gap-2"
                 >
                     <p class="text-xs text-slate-500">{{ item.label }}</p>
-                    <p class="mt-4 text-4xl font-semibold tracking-tight">
+                    <p class="text-3xl font-semibold tracking-tight">
                         {{ item.value }}
                     </p>
-                    <p class="mt-3 text-[10px] text-slate-400">
+                    <p
+                        class="mt-auto text-xs text-slate-500 dark:text-slate-400"
+                    >
                         {{ item.detail }}
                     </p>
                 </div>
             </div>
-            <section class="mb-9 rounded-2xl bg-blue-900 p-6 text-white">
+            <section class="mb-6 rounded-xl bg-blue-900 p-5 text-white">
                 <div class="flex items-center justify-between">
                     <h2 class="font-semibold">Sedang diperiksa</h2>
                     <span
                         class="rounded-full border border-white/20 px-2 py-1 text-[10px] tracking-widest"
-                        >LIVE QUEUE</span
+                        >Antrean saat ini</span
                     >
                 </div>
                 <div

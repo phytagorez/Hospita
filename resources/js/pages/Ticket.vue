@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
 import ClinicLayout from '@/components/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -7,10 +7,11 @@ import { destroy, qr, receipt } from '@/routes/reservations';
 import { dateLabel, queueLabel, type Reservation } from '@/types/clinic';
 defineProps<{
     reservation: Reservation;
-    estimate: string;
+    estimate: string | null;
     canCancel: boolean;
 }>();
 const form = useForm({});
+usePoll(10000, { only: ['reservation', 'estimate', 'canCancel'] });
 async function cancel(id: number) {
     if (
         await confirmAction(
@@ -28,8 +29,8 @@ function print() {
 </script>
 <template>
     <ClinicLayout
-        title="Tiket reservasi Anda"
-        description="Simpan tiket ini dan tunjukkan kode QR saat tiba di klinik."
+        title="Tiket reservasi"
+        description="Tunjukkan kode QR saat tiba di klinik."
     >
         <article
             class="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
@@ -77,7 +78,22 @@ function print() {
                             WIB</span
                         >
                     </p>
-                    <p class="mt-5 text-xs leading-6 text-slate-500">
+                    <p
+                        v-if="reservation.appointment_time"
+                        class="mt-3 text-sm text-blue-800 dark:text-blue-300"
+                    >
+                        Jam janji
+                        <strong
+                            >{{
+                                reservation.appointment_time.slice(0, 5)
+                            }}
+                            WIB</strong
+                        >
+                    </p>
+                    <p
+                        v-else-if="estimate"
+                        class="mt-5 text-xs leading-6 text-slate-500"
+                    >
                         Estimasi panggil: <strong>{{ estimate }} WIB</strong
                         ><br />Waktu dapat berubah sesuai durasi pemeriksaan.
                     </p>

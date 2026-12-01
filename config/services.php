@@ -2,9 +2,8 @@
 
 return [
     'clinic' => [
-        'admin_email' => env('CLINIC_ADMIN_EMAIL', 'admin@klinik.test'),
+        'admin_email' => env('CLINIC_ADMIN_EMAIL'),
         'admin_password' => env('CLINIC_ADMIN_PASSWORD'),
-        'patient_password' => env('CLINIC_PATIENT_PASSWORD'),
     ],
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),

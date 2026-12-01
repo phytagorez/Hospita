@@ -18,16 +18,14 @@ use Inertia\Response;
 
 class QueueController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $data = $request->validate(['schedule' => ['nullable', 'integer', 'exists:doctor_schedules,id']]);
-
         return Inertia::render('Queue', [
             'reservations' => Reservation::with(['patient.user', 'schedule.doctor.polyclinic'])
-                ->whereDate('reservation_date', today())->when($data['schedule'] ?? null, fn ($query, $id) => $query->where('schedule_id', $id))
+                ->whereDate('reservation_date', today())
                 ->orderBy('schedule_id')->orderBy('queue_number')->get(),
             'schedules' => DoctorSchedule::with('doctor.polyclinic')->where('day_of_week', today()->dayOfWeek)->orderBy('start_time')->get(),
-            'selectedSchedule' => $data['schedule'] ?? '', 'today' => today()->toDateString(),
+            'today' => today()->toDateString(),
         ]);
     }
 

@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $schedule_id
  * @property string $booking_code
  * @property Carbon $reservation_date
+ * @property string|null $appointment_time
  * @property int $queue_number
  * @property string $complaint
  * @property string $booking_type
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property-read DoctorSchedule $schedule
  * @property-read Transaction|null $transaction
  */
-#[Fillable(['booking_code', 'patient_id', 'schedule_id', 'reservation_date', 'queue_number', 'complaint', 'booking_type', 'status', 'admin_fee', 'checked_in_at'])]
+#[Fillable(['booking_code', 'patient_id', 'schedule_id', 'reservation_date', 'appointment_time', 'queue_number', 'complaint', 'booking_type', 'status', 'admin_fee', 'checked_in_at'])]
 class Reservation extends Model
 {
     /** @use HasFactory<ReservationFactory> */
@@ -47,6 +48,11 @@ class Reservation extends Model
     protected function pending(Builder $query): void
     {
         $query->whereIn('status', self::PENDING)->whereDate('reservation_date', '>=', today());
+    }
+
+    public function appointmentStartsAt(): Carbon
+    {
+        return Carbon::parse($this->reservation_date->toDateString().' '.($this->appointment_time ?? $this->schedule->start_time));
     }
 
     /** @return BelongsTo<PatientProfile, $this> */

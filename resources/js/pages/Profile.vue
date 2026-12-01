@@ -15,12 +15,22 @@ const form = useForm({
 function submit() {
     form.transform((data) =>
         props.profile ? { phone: data.phone, address: data.address } : data,
-    ).put(update().url);
+    ).put(update().url, {
+        preserveScroll: true,
+        onSuccess: ({ props: updated }) => {
+            const saved = updated.profile as Patient | null | undefined;
+            if (saved)
+                form.defaults({
+                    phone: saved.phone,
+                    address: saved.address,
+                }).reset();
+        },
+    });
 }
 </script>
 <template>
     <ClinicLayout
-        :title="profile ? 'Profil pasien' : 'Mari lengkapi profil Anda'"
+        :title="profile ? 'Profil pasien' : 'Lengkapi profil'"
         :description="
             profile
                 ? 'Perbarui kontak agar klinik dapat menghubungi Anda.'
@@ -28,20 +38,26 @@ function submit() {
         "
     >
         <div
-            class="grid items-start gap-6 @min-[49rem]/content:grid-cols-[minmax(0,2fr)_minmax(15rem,1fr)]"
+            class="grid gap-4 @min-[49rem]/content:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]"
         >
-            <aside class="rounded-2xl bg-blue-900 p-7 text-white">
-                <span class="text-xs tracking-[0.2em] text-blue-200"
+            <aside
+                class="rounded-xl border border-blue-200 bg-blue-50 p-5 text-blue-950 sm:p-6 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-50"
+            >
+                <span
+                    class="text-xs tracking-[0.1em] text-blue-800 dark:text-blue-200"
                     >KARTU PASIEN DIGITAL</span
                 >
-                <h2 class="mt-9 text-2xl font-semibold">
+                <h2 class="mt-4 text-xl font-semibold">
                     {{ $page.props.auth.user?.name }}
                 </h2>
-                <p class="mt-3 text-xs text-blue-100">
+                <p class="mt-3 text-xs text-blue-800 dark:text-blue-200">
                     {{ $page.props.auth.user?.email }}
                 </p>
-                <div class="mt-10 border-t border-white/20 pt-5">
-                    <span class="text-[10px] tracking-widest text-blue-200"
+                <div
+                    class="mt-5 border-t border-blue-200 pt-4 dark:border-blue-800"
+                >
+                    <span
+                        class="text-[10px] tracking-wider text-blue-800 dark:text-blue-200"
                         >NOMOR REKAM MEDIS</span
                     >
                     <p class="mt-2 font-mono text-sm break-all">
@@ -51,7 +67,10 @@ function submit() {
                         }}
                     </p>
                 </div>
-                <p v-if="profile" class="mt-5 text-xs leading-6 text-blue-100">
+                <p
+                    v-if="profile"
+                    class="mt-5 text-xs leading-6 text-blue-800 dark:text-blue-200"
+                >
                     NIK: {{ profile.nik }}<br />Tanggal lahir:
                     {{ profile.birth_date }}<br />Golongan darah:
                     {{
@@ -65,6 +84,9 @@ function submit() {
                 class="card @container/profile flex flex-col gap-5"
                 @submit.prevent="submit"
             >
+                <h2 class="text-base font-semibold">
+                    {{ profile ? 'Informasi kontak' : 'Data pasien' }}
+                </h2>
                 <template v-if="!profile"
                     ><label class="field"
                         >NIK<input
@@ -121,7 +143,7 @@ function submit() {
                         maxlength="1000"
                     ></textarea></label
                 ><button class="btn self-start" :disabled="form.processing">
-                    Simpan profil →
+                    Simpan profil
                 </button>
                 <p v-if="profile" class="text-xs text-slate-400">
                     Koreksi NIK dan tanggal lahir dapat dibantu oleh petugas

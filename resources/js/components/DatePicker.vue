@@ -125,7 +125,7 @@ function select(value: string) {
             ref="dialog"
             :role="inline ? 'group' : undefined"
             :aria-labelledby="titleId"
-            class="rounded-2xl bg-[#101e36] p-4 text-slate-100 sm:p-5"
+            class="rounded-xl border border-blue-200 bg-white p-4 text-slate-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-50"
             :class="
                 inline
                     ? ''
@@ -136,48 +136,48 @@ function select(value: string) {
         >
             <div class="flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 :id="titleId" class="text-sm font-bold text-white">
+                    <h2 :id="titleId" class="text-sm font-semibold">
                         {{ label }}
                     </h2>
                     <button
                         type="button"
                         v-if="!inline"
-                        class="rounded-lg px-2 py-1 text-xs text-blue-100 hover:bg-white/10"
+                        class="rounded-lg px-2 py-1 text-xs text-blue-800 hover:bg-blue-50 dark:text-blue-200 dark:hover:bg-blue-900"
                         @click="dialog?.close()"
                     >
                         Tutup
                     </button>
                 </div>
                 <div
-                    class="flex items-center justify-between rounded-xl bg-white/10 p-1 text-sm"
+                    class="grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-lg bg-blue-50 p-1 text-center text-xs dark:bg-blue-900/60"
                 >
                     <button
                         type="button"
-                        class="size-9 rounded-lg text-blue-100 hover:bg-white/15 disabled:cursor-not-allowed"
+                        class="min-h-8 rounded-md px-1 text-blue-800 hover:bg-blue-100 dark:text-blue-100 dark:hover:bg-blue-800"
                         aria-label="Bulan sebelumnya"
                         :disabled="!canGoBack"
                         @click="moveMonth(-1)"
                     >
-                        ‹
+                        Sebelumnya
                     </button>
                     <p class="font-bold" aria-live="polite">
                         {{ monthFormat.format(displayed) }}
                     </p>
                     <button
                         type="button"
-                        class="size-9 rounded-lg text-blue-100 hover:bg-white/15 disabled:cursor-not-allowed"
+                        class="min-h-8 rounded-md px-1 text-blue-800 hover:bg-blue-100 dark:text-blue-100 dark:hover:bg-blue-800"
                         aria-label="Bulan berikutnya"
                         :disabled="!canGoForward"
                         @click="moveMonth(1)"
                     >
-                        ›
+                        Berikutnya
                     </button>
                 </div>
                 <div class="grid grid-cols-7 gap-1 text-center">
                     <span
                         v-for="day in weekdays"
                         :key="day"
-                        class="py-2 text-[11px] text-slate-300"
+                        class="py-2 text-[11px] text-slate-600 dark:text-blue-200"
                         >{{ day }}</span
                     >
                     <template v-for="(value, index) in cells" :key="index">
@@ -194,11 +194,11 @@ function select(value: string) {
                                 value < min ||
                                 (max !== undefined && value > max)
                             "
-                            class="mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-xs transition focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:text-slate-400 sm:text-sm"
+                            class="mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-xs transition focus-visible:outline-blue-600 disabled:text-slate-400 sm:text-sm"
                             :class="
                                 model === value
-                                    ? 'bg-sky-300 font-bold text-slate-950'
-                                    : 'enabled:hover:bg-white/15'
+                                    ? 'bg-blue-700 font-bold text-white'
+                                    : 'enabled:hover:bg-blue-50 dark:enabled:hover:bg-blue-900'
                             "
                             @click="select(value)"
                         >
@@ -209,7 +209,7 @@ function select(value: string) {
                 <button
                     v-if="clearable && model"
                     type="button"
-                    class="rounded-lg bg-white/10 px-3 py-2 text-sm text-sky-100 hover:bg-white/15"
+                    class="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-100"
                     @click="select('')"
                 >
                     Hapus tanggal

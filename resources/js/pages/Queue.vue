@@ -1,22 +1,28 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { Link, router, useForm, usePoll } from '@inertiajs/vue3';
+import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { show as viewReservation } from '@/routes/reservations';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 import ClinicLayout from '@/components/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
-import { index, checkIn as checkInRoute, update } from '@/routes/admin/queue';
+import { checkIn as checkInRoute, update } from '@/routes/admin/queue';
 import { walkIn } from '@/routes/admin';
 import { queueLabel, type Reservation, type Schedule } from '@/types/clinic';
 const props = defineProps<{
     reservations: Reservation[];
     schedules: Schedule[];
-    selectedSchedule: string | number;
     today: string;
 }>();
-const selected = ref(props.selectedSchedule);
 const checkIn = useForm({ booking_code: '' });
 const transition = useForm({ status: '' });
+const arrivals = computed(() =>
+    props.reservations.filter(({ status }) => status === 'booked'),
+);
+const selectedArrival = computed(() =>
+    arrivals.value.find(
+        ({ booking_code }) => booking_code === checkIn.booking_code,
+    ),
+);
 const walk = useForm({
     patient_identifier: '',
     name: '',
@@ -46,6 +52,7 @@ const visibleReservations = computed(() => {
             (!query ||
                 [
                     item.patient.user.name,
+                    item.booking_code,
                     item.schedule.doctor.name,
                     item.schedule.doctor.polyclinic.name,
                 ].some((name) =>
@@ -92,7 +99,7 @@ async function scan() {
     ).BarcodeDetector;
     if (!Detector) {
         scannerMessage.value =
-            'Browser ini belum mendukung pemindai kamera. Gunakan pemindai QR USB atau ketik kode booking.';
+            'Browser ini belum mendukung pemindai kamera. Pilih pasien dari daftar kedatangan.';
         return;
     }
     try {
@@ -110,10 +117,16 @@ async function scan() {
             try {
                 const codes = await detector.detect(video.value);
                 if (codes[0]) {
-                    checkIn.booking_code = codes[0].rawValue;
+                    const match = arrivals.value.find(
+                        ({ booking_code }) =>
+                            booking_code ===
+                            codes[0]?.rawValue.trim().toUpperCase(),
+                    );
+                    checkIn.booking_code = match?.booking_code ?? '';
                     stopScan();
-                    scannerMessage.value =
-                        'Kode terbaca. Cocokkan identitas pasien, lalu tekan Verifikasi check-in.';
+                    scannerMessage.value = match
+                        ? 'Pasien ditemukan. Cocokkan identitas sebelum check-in.'
+                        : 'Kode tidak cocok dengan reservasi yang menunggu check-in pada daftar ini.';
                     return;
                 }
                 frame = requestAnimationFrame(() => {
@@ -122,7 +135,7 @@ async function scan() {
             } catch {
                 stopScan();
                 scannerMessage.value =
-                    'Pemindaian gagal. Silakan masukkan kode booking secara manual.';
+                    'Pemindaian gagal. Pilih pasien dari daftar kedatangan.';
             }
         }
         frame = requestAnimationFrame(() => {
@@ -131,7 +144,7 @@ async function scan() {
     } catch {
         stopScan();
         scannerMessage.value =
-            'Kamera tidak tersedia atau izin ditolak. Anda tetap dapat mengetik kode booking.';
+            'Kamera tidak tersedia. Pilih pasien dari daftar kedatangan.';
     }
 }
 function changeStatus(id: number, status: string) {
@@ -170,16 +183,16 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
 <template>
     <ClinicLayout
         title="Meja antrean & check-in"
-        description="Verifikasi kedatangan, panggil pasien, dan kelola antrean online serta walk-in hari ini."
+        description="Catat kedatangan dan panggil pasien."
     >
         <div
-            class="mb-5 grid gap-3 @min-[24rem]/content:grid-cols-2 @min-[42rem]/content:grid-cols-3 @min-[54rem]/content:grid-cols-5"
+            class="card mb-4 grid gap-x-5 gap-y-3 @min-[24rem]/content:grid-cols-2 @min-[42rem]/content:grid-cols-3 @min-[54rem]/content:grid-cols-5"
             aria-label="Ringkasan antrean"
         >
             <article
                 v-for="item in summary"
                 :key="item.title"
-                class="card flex items-center gap-3 p-4"
+                class="flex min-w-0 items-center gap-2.5"
             >
                 <span
                     class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
@@ -199,10 +212,10 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
             </article>
         </div>
         <div
-            class="mb-7 grid items-start gap-5 @min-[54rem]/content:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]"
+            class="mb-5 grid gap-4 @min-[47rem]/content:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]"
         >
             <form
-                class="card"
+                class="card flex flex-col gap-3"
                 @submit.prevent="
                     checkIn.post(checkInRoute().url, {
                         preserveScroll: true,
@@ -210,16 +223,33 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     })
                 "
             >
-                <p class="section-kicker">VERIFIKASI KEDATANGAN</p>
-                <div class="mt-4 flex flex-wrap items-end gap-3">
+                <h2 class="text-base font-semibold">Verifikasi kedatangan</h2>
+                <div class="flex flex-wrap items-end gap-2.5">
                     <label class="field flex-[1_1_12rem]"
-                        >Kode booking / pemindai QR USB<input
+                        >Pasien yang belum check-in<select
                             v-model="checkIn.booking_code"
-                            maxlength="16"
                             required
-                            placeholder="KSXXXXXXXXXXXX"
-                            autocomplete="off" /></label
-                    ><button class="btn" :disabled="checkIn.processing">
+                        >
+                            <option value="" disabled>
+                                {{
+                                    arrivals.length
+                                        ? 'Pilih pasien'
+                                        : 'Tidak ada kedatangan baru'
+                                }}
+                            </option>
+                            <option
+                                v-for="item in arrivals"
+                                :key="item.id"
+                                :value="item.booking_code"
+                            >
+                                {{ item.patient.user.name }} ·
+                                {{ item.booking_code }}
+                            </option>
+                        </select></label
+                    ><button
+                        class="btn"
+                        :disabled="checkIn.processing || !selectedArrival"
+                    >
                         Verifikasi check-in</button
                     ><button
                         class="btn-secondary"
@@ -243,25 +273,23 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 >
                     {{ scannerMessage }}
                 </p>
-                <p class="mt-3 text-xs text-slate-400">
+                <p
+                    class="mt-auto text-xs leading-5 text-slate-500 dark:text-slate-400"
+                >
                     Cocokkan identitas pada tiket pasien sebelum melakukan
                     check-in.
                 </p>
             </form>
-            <div class="card">
-                <p class="section-kicker">PASIEN DATANG LANGSUNG</p>
-                <h2 class="mt-4 text-lg font-semibold">Pendaftaran walk-in</h2>
-                <p class="mt-2 text-xs leading-6 text-slate-500">
-                    Nomor urut tersambung dengan booking online pada sesi yang
-                    sama.
+            <div class="card flex flex-col gap-3">
+                <h2 class="text-base font-semibold">Pendaftaran walk-in</h2>
+                <p class="text-sm leading-5 text-slate-600 dark:text-slate-400">
+                    Daftarkan pasien yang datang langsung ke klinik.
                 </p>
                 <button
-                    class="btn-secondary mt-4 w-full"
+                    class="btn-secondary mt-auto self-start"
                     @click="showWalk = !showWalk"
                 >
-                    {{
-                        showWalk ? 'Tutup formulir' : '+ Tambah pasien walk-in'
-                    }}
+                    {{ showWalk ? 'Tutup formulir' : 'Tambah pasien walk-in' }}
                 </button>
             </div>
         </div>
@@ -351,7 +379,7 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     rows="2"
                 ></textarea></label
             ><button class="btn self-start" :disabled="walk.processing">
-                Daftarkan & check-in pasien →
+                Daftarkan & check-in pasien
             </button>
         </form>
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -363,13 +391,13 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 </p>
             </div>
             <div
-                class="clinic-grid w-full max-w-3xl flex-[1_1_28rem] gap-2 [--clinic-column-min:10rem]"
+                class="clinic-grid w-full max-w-xl flex-[1_1_23rem] gap-2 [--clinic-column-min:10rem]"
             >
                 <input
                     v-model="search"
                     type="search"
-                    aria-label="Cari pasien, dokter, atau poli"
-                    placeholder="Cari pasien, dokter, atau poli"
+                    aria-label="Cari pasien, kode booking, dokter, atau poli"
+                    placeholder="Cari pasien atau kode booking"
                     class="min-w-0"
                 />
                 <select v-model="state" aria-label="Filter status antrean">
@@ -381,31 +409,10 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     <option value="completed">Selesai</option>
                     <option value="cancelled">Dibatalkan</option>
                 </select>
-                <select
-                    v-model="selected"
-                    class="min-w-0"
-                    aria-label="Filter sesi antrean"
-                    @change="
-                        router.get(
-                            index().url,
-                            selected ? { schedule: selected } : {},
-                            { preserveState: true, preserveScroll: true },
-                        )
-                    "
-                >
-                    <option value="">Semua sesi hari ini</option>
-                    <option
-                        v-for="schedule in schedules"
-                        :key="schedule.id"
-                        :value="schedule.id"
-                    >
-                        {{ schedule.doctor.name }} ·
-                        {{ schedule.start_time.slice(0, 5) }}
-                    </option>
-                </select>
             </div>
         </div>
         <div
+            v-scroll-reveal
             class="table-wrap queue-table"
             role="region"
             tabindex="0"
@@ -432,6 +439,11 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                             <strong class="font-medium">{{
                                 item.patient.user.name
                             }}</strong>
+                            <p
+                                class="mt-1 font-mono text-xs text-slate-600 dark:text-slate-300"
+                            >
+                                {{ item.booking_code }}
+                            </p>
                             <Link
                                 :href="viewReservation(item.id)"
                                 class="mt-1 block text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300"
@@ -443,7 +455,13 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                             {{ item.schedule.doctor.name }}
                             <p class="mt-1 text-xs text-slate-400">
                                 {{ item.schedule.doctor.polyclinic.name }} ·
-                                {{ item.schedule.start_time.slice(0, 5) }}
+                                {{
+                                    (
+                                        item.appointment_time ??
+                                        item.schedule.start_time
+                                    ).slice(0, 5)
+                                }}
+                                WIB
                             </p>
                         </td>
                         <td>
@@ -505,7 +523,7 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                             {{
                                 search.trim() || state
                                     ? 'Tidak ada antrean yang cocok dengan filter.'
-                                    : 'Belum ada antrean hari ini untuk sesi ini.'
+                                    : 'Belum ada antrean hari ini.'
                             }}
                         </td>
                     </tr>

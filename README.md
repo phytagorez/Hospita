@@ -76,24 +76,9 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
 
     Buka [Hospita di server lokal](http://127.0.0.1:8000). Perintah ini menjalankan Laravel, Vite, dan queue listener. Jika memakai virtual host Laragon, sesuaikan `APP_URL` dengan alamat yang dipakai untuk membuka aplikasi.
 
-## Data demo dan akun
+## Akun dan data awal
 
-Untuk mencoba alur dari reservasi sampai kasir, isi `CLINIC_ADMIN_PASSWORD` dan `CLINIC_PATIENT_PASSWORD` di `.env` dengan kata sandi pilihanmu. Jalankan seeder pada database lokal.
-
-```bash
-php artisan db:seed
-```
-
-| Akun        | Email                                               | Kata sandi                      |
-| ----------- | --------------------------------------------------- | ------------------------------- |
-| Admin       | `admin@klinik.test` atau nilai `CLINIC_ADMIN_EMAIL` | Nilai `CLINIC_ADMIN_PASSWORD`   |
-| Pasien demo | `pasien@klinik.test`                                | Nilai `CLINIC_PATIENT_PASSWORD` |
-
-Seeder menyiapkan contoh poli, dokter, dan jadwal praktik pada lingkungan lokal. Akses pasien demo dengan email dan kata sandi tersedia saat `APP_ENV=local`. Seeder mempertahankan kata sandi akun yang sudah pernah dibuat. Simpan konfigurasi dan kredensial hanya di `.env`.
-
-### Login dengan Google
-
-Untuk mengaktifkan login Google, isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di `.env`. Daftarkan alamat callback yang terdiri dari URL aplikasi yang digunakan di browser diikuti `/auth/google/callback`. Contoh untuk konfigurasi lokal di atas adalah `http://127.0.0.1:8000/auth/google/callback`. Setelah mengubah konfigurasi, jalankan `php artisan config:clear` jika konfigurasi sebelumnya tersimpan di cache.
+Isi `CLINIC_ADMIN_EMAIL` dengan email petugas yang ditunjuk dan `CLINIC_ADMIN_PASSWORD` dengan kata sandi akun tersebut di `.env`. Jalankan `php artisan db:seed` untuk membuat akun admin awal. Buat poliklinik, data dokter, lalu jadwal praktik dari panel admin. Pasien dapat mendaftar lewat email atau masuk dengan Google. Pendaftaran lewat email dan pemulihan kata sandi memerlukan layanan email yang aktif. Atur APP_URL ke alamat publik aplikasi dan gunakan mailer pengiriman, misalnya SMTP. Mailer log hanya untuk pengujian lokal.
 
 ## Pemeriksaan kode dan build
 

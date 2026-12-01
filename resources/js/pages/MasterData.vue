@@ -3,11 +3,14 @@ import { ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
 import ClinicLayout from '@/components/ClinicLayout.vue';
+import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { store, update, destroy } from '@/routes/admin/master';
 import { money, type Polyclinic, type Doctor } from '@/types/clinic';
 defineProps<{ polyclinics: Polyclinic[]; doctors: Doctor[] }>();
 const poliId = ref<number | null>(null);
 const doctorId = ref<number | null>(null);
+const showPoli = ref(false);
+const showDoctor = ref(false);
 const poli = useForm({
     name: '',
     code: '',
@@ -23,6 +26,7 @@ const doctor = useForm({
     is_active: true,
 });
 function editPoli(item: Polyclinic) {
+    showPoli.value = true;
     poliId.value = item.id;
     Object.assign(poli, {
         name: item.name,
@@ -33,6 +37,7 @@ function editPoli(item: Polyclinic) {
     });
 }
 function editDoctor(item: Doctor) {
+    showDoctor.value = true;
     doctorId.value = item.id;
     Object.assign(doctor, {
         name: item.name,
@@ -42,13 +47,20 @@ function editDoctor(item: Doctor) {
         is_active: item.is_active,
     });
 }
+function closePoli() {
+    poli.resetAndClearErrors();
+    poliId.value = null;
+    showPoli.value = false;
+}
+function closeDoctor() {
+    doctor.resetAndClearErrors();
+    doctorId.value = null;
+    showDoctor.value = false;
+}
 function savePoli() {
     const options = {
         preserveScroll: true,
-        onSuccess: () => {
-            poli.reset();
-            poliId.value = null;
-        },
+        onSuccess: closePoli,
     };
     if (poliId.value)
         poli.put(
@@ -60,10 +72,7 @@ function savePoli() {
 function saveDoctor() {
     const options = {
         preserveScroll: true,
-        onSuccess: () => {
-            doctor.reset();
-            doctorId.value = null;
-        },
+        onSuccess: closeDoctor,
     };
     if (doctorId.value)
         doctor.put(
@@ -86,18 +95,40 @@ async function remove(entity: string, id: number) {
 <template>
     <ClinicLayout
         title="Poliklinik & dokter"
-        description="Kelola layanan, tarif administrasi, dan tenaga dokter. Nonaktifkan data yang sudah memiliki riwayat kunjungan."
+        description="Atur layanan, tarif, dan data dokter."
     >
         <section
-            class="mb-10 grid items-start gap-6 @min-[62rem]/content:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]"
+            class="card mb-5 overflow-hidden !p-0"
+            aria-labelledby="poli-list-title"
+            v-scroll-reveal
         >
-            <form class="card flex flex-col gap-4" @submit.prevent="savePoli">
-                <h2 class="text-lg font-semibold">
+            <header
+                class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
+            >
+                <h2 id="poli-list-title" class="text-base font-semibold">
+                    Daftar poliklinik
+                </h2>
+                <button
+                    v-if="!showPoli"
+                    type="button"
+                    class="btn"
+                    @click="showPoli = true"
+                >
+                    Tambah poliklinik
+                </button>
+            </header>
+            <form
+                v-if="showPoli"
+                class="mx-4 mb-4 grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:mx-5 md:grid-cols-2 dark:border-slate-700 dark:bg-slate-800/50"
+                @submit.prevent="savePoli"
+            >
+                <h2 class="text-base font-semibold md:col-span-2">
                     {{ poliId ? 'Edit poliklinik' : 'Tambah poliklinik' }}
                 </h2>
                 <label class="field"
                     >Nama poli<input
                         v-model="poli.name"
+                        v-focus
                         required
                         maxlength="100"
                 /></label>
@@ -129,24 +160,20 @@ async function remove(entity: string, id: number) {
                     />
                     Aktif menerima pasien</label
                 >
-                <div class="flex gap-2">
+                <div class="flex gap-2 md:col-span-2">
                     <button class="btn" :disabled="poli.processing">
                         Simpan</button
                     ><button
-                        v-if="poliId"
                         type="button"
                         class="btn-secondary"
-                        @click="
-                            poli.reset();
-                            poliId = null;
-                        "
+                        @click="closePoli"
                     >
-                        Batal edit
+                        Batal
                     </button>
                 </div>
             </form>
             <div
-                class="table-wrap h-fit"
+                class="table-wrap rounded-none border-x-0 border-b-0"
                 role="region"
                 tabindex="0"
                 aria-label="Daftar poliklinik"
@@ -162,13 +189,29 @@ async function remove(entity: string, id: number) {
                     <tbody>
                         <tr v-for="item in polyclinics" :key="item.id">
                             <td>
-                                <strong class="font-medium">{{
-                                    item.name
-                                }}</strong>
-                                <p class="mt-1 text-xs text-slate-400">
-                                    {{ item.code }} ·
-                                    {{ item.is_active ? 'Aktif' : 'Nonaktif' }}
-                                </p>
+                                <div class="flex items-center gap-3">
+                                    <span class="polyclinic-icon size-9">
+                                        <PolyclinicIcon
+                                            :name="item.name"
+                                            :size="18"
+                                        />
+                                    </span>
+                                    <div>
+                                        <strong class="font-semibold">{{
+                                            item.name
+                                        }}</strong>
+                                        <p
+                                            class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                                        >
+                                            {{ item.code }} &middot;
+                                            {{
+                                                item.is_active
+                                                    ? 'Aktif'
+                                                    : 'Nonaktif'
+                                            }}
+                                        </p>
+                                    </div>
+                                </div>
                             </td>
                             <td>
                                 {{ item.room_location }}
@@ -177,7 +220,9 @@ async function remove(entity: string, id: number) {
                                 </p>
                             </td>
                             <td>
-                                <div class="flex gap-3 text-xs">
+                                <div
+                                    class="flex flex-wrap gap-x-3 gap-y-2 text-xs font-medium"
+                                >
                                     <button
                                         class="text-blue-700 dark:text-blue-400"
                                         @click="editPoli(item)"
@@ -205,15 +250,37 @@ async function remove(entity: string, id: number) {
             </div>
         </section>
         <section
-            class="grid items-start gap-6 @min-[62rem]/content:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)]"
+            class="card overflow-hidden !p-0"
+            aria-labelledby="doctor-list-title"
+            v-scroll-reveal
         >
-            <form class="card flex flex-col gap-4" @submit.prevent="saveDoctor">
-                <h2 class="text-lg font-semibold">
+            <header
+                class="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5"
+            >
+                <h2 id="doctor-list-title" class="text-base font-semibold">
+                    Daftar dokter
+                </h2>
+                <button
+                    v-if="!showDoctor"
+                    type="button"
+                    class="btn"
+                    @click="showDoctor = true"
+                >
+                    Tambah dokter
+                </button>
+            </header>
+            <form
+                v-if="showDoctor"
+                class="mx-4 mb-4 grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:mx-5 md:grid-cols-2 dark:border-slate-700 dark:bg-slate-800/50"
+                @submit.prevent="saveDoctor"
+            >
+                <h2 class="text-base font-semibold md:col-span-2">
                     {{ doctorId ? 'Edit dokter' : 'Tambah dokter' }}
                 </h2>
                 <label class="field"
                     >Nama & gelar<input
                         v-model="doctor.name"
+                        v-focus
                         required
                         maxlength="150" /></label
                 ><label class="field"
@@ -246,24 +313,20 @@ async function remove(entity: string, id: number) {
                     />
                     Dokter aktif</label
                 >
-                <div class="flex gap-2">
+                <div class="flex gap-2 md:col-span-2">
                     <button class="btn" :disabled="doctor.processing">
                         Simpan</button
                     ><button
-                        v-if="doctorId"
                         type="button"
                         class="btn-secondary"
-                        @click="
-                            doctor.reset();
-                            doctorId = null;
-                        "
+                        @click="closeDoctor"
                     >
-                        Batal edit
+                        Batal
                     </button>
                 </div>
             </form>
             <div
-                class="table-wrap h-fit"
+                class="table-wrap rounded-none border-x-0 border-b-0"
                 role="region"
                 tabindex="0"
                 aria-label="Daftar dokter"
@@ -293,7 +356,9 @@ async function remove(entity: string, id: number) {
                                 </p>
                             </td>
                             <td>
-                                <div class="flex gap-3 text-xs">
+                                <div
+                                    class="flex flex-wrap gap-x-3 gap-y-2 text-xs font-medium"
+                                >
                                     <button
                                         class="text-blue-700 dark:text-blue-400"
                                         @click="editDoctor(item)"

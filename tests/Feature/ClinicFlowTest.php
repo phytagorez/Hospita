@@ -164,6 +164,6 @@ test('admins can view the reservation record without receiving a patient check-i
 
     $this->get(route('reservations.show', $reservation))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('ReservationRecord')
-            ->where('record.id', $reservation->id)->missing('record.booking_code')->missing('reservation'));
+            ->where('record.id', $reservation->id)->where('record.bookingCode', $reservation->booking_code)->missing('reservation'));
     $this->get(route('reservations.qr', $reservation))->assertNotFound();
 });

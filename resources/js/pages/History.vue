@@ -8,7 +8,7 @@ defineProps<{ reservations: Pagination<Reservation> }>();
 <template>
     <ClinicLayout
         title="Riwayat kunjungan"
-        description="Lihat seluruh reservasi Anda dan nota administrasi yang sudah dibayarkan."
+        description="Reservasi dan nota pembayaran Anda."
         ><ReservationTable :reservations="reservations.data" /><PaginationLinks
             :links="reservations.links"
     /></ClinicLayout>

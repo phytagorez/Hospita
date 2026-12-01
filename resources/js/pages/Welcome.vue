@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import ClinicLayout from '@/components/ClinicLayout.vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
+import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { schedules } from '@/routes';
 import type { Polyclinic } from '@/types/clinic';
 
@@ -47,7 +48,7 @@ const faqs = [
 </script>
 
 <template>
-    <ClinicLayout title="Jadwal dokter dan reservasi online" public-page>
+    <ClinicLayout title="Beranda" public-page>
         <section
             class="overflow-hidden rounded-[2rem] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             aria-labelledby="hero-title"
@@ -92,10 +93,6 @@ const faqs = [
                 <div
                     class="relative isolate min-h-[clamp(16rem,42cqi,24rem)] overflow-hidden bg-blue-700"
                 >
-                    <div
-                        aria-hidden="true"
-                        class="absolute top-6 right-6 hidden size-20 rounded-2xl border border-white/35 @min-[48rem]/content:block"
-                    ></div>
                     <img
                         src="/images/doctor-portrait.jpg"
                         alt="Tenaga medis dengan stetoskop"
@@ -113,7 +110,10 @@ const faqs = [
             aria-labelledby="layanan-title"
             class="scroll-mt-24 py-11 sm:py-14"
         >
-            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div
+                v-scroll-reveal
+                class="mb-5 flex flex-wrap items-end justify-between gap-3"
+            >
                 <div>
                     <h2
                         id="layanan-title"
@@ -129,7 +129,7 @@ const faqs = [
                     :href="schedules()"
                     class="inline-flex items-center gap-2 text-sm font-bold text-blue-700 dark:text-blue-300"
                 >
-                    Lihat semua jadwal <ClinicIcon name="arrow" :size="16" />
+                    Lihat semua jadwal
                 </Link>
             </div>
             <div
@@ -138,14 +138,13 @@ const faqs = [
             >
                 <Link
                     v-for="poli in polyclinics"
+                    v-scroll-reveal
                     :key="poli.id"
                     :href="schedules({ query: { polyclinic: poli.id } })"
                     class="card flex items-center gap-3 p-4 transition-colors hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-700 dark:hover:bg-blue-950"
                 >
-                    <span
-                        class="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200"
-                    >
-                        <ClinicIcon name="plus" :size="20" />
+                    <span class="polyclinic-icon">
+                        <PolyclinicIcon :name="poli.name" :size="23" />
                     </span>
                     <span class="min-w-0 flex-1">
                         <span class="block text-sm font-bold"
@@ -156,19 +155,15 @@ const faqs = [
                             >{{ poli.room_location }}</span
                         >
                     </span>
-                    <ClinicIcon
-                        name="arrow"
-                        :size="16"
-                        class="shrink-0 text-blue-700 dark:text-blue-300"
-                    />
                 </Link>
             </div>
-            <p v-else class="card text-sm text-slate-500">
+            <p v-else v-scroll-reveal class="card text-sm text-slate-500">
                 Informasi layanan sedang disiapkan.
             </p>
         </section>
 
         <section
+            v-scroll-reveal
             id="tentang"
             aria-labelledby="tentang-title"
             class="grid scroll-mt-24 overflow-hidden rounded-[1.75rem] bg-blue-950 text-white @min-[45rem]/content:grid-cols-2"
@@ -203,12 +198,18 @@ const faqs = [
         >
             <h2
                 id="cara-kerja-title"
+                v-scroll-reveal
                 class="mb-5 text-3xl font-extrabold tracking-tight"
             >
                 Cara reservasi
             </h2>
             <ol class="grid gap-3 @min-[47rem]/content:grid-cols-3">
-                <li v-for="step in steps" :key="step.title" class="card">
+                <li
+                    v-for="step in steps"
+                    :key="step.title"
+                    v-scroll-reveal
+                    class="card"
+                >
                     <ClinicIcon
                         :name="step.icon"
                         :size="23"
@@ -229,13 +230,18 @@ const faqs = [
             aria-labelledby="faq-title"
             class="grid scroll-mt-24 gap-5 rounded-[1.75rem] bg-blue-50 px-6 py-8 sm:px-8 @min-[43rem]/content:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] dark:bg-slate-900"
         >
-            <h2 id="faq-title" class="text-3xl font-extrabold tracking-tight">
+            <h2
+                id="faq-title"
+                v-scroll-reveal
+                class="text-3xl font-extrabold tracking-tight"
+            >
                 Pertanyaan umum
             </h2>
             <div class="flex flex-col gap-2">
                 <details
                     v-for="faq in faqs"
                     :key="faq.question"
+                    v-scroll-reveal
                     name="faq-hospia"
                     class="group rounded-xl border border-blue-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"
                 >

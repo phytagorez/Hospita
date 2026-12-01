@@ -42,7 +42,9 @@ class DoctorSchedule extends Model
     #[Scope]
     protected function patientSessions(Builder $query, string $date): void
     {
-        $query->with('doctor.polyclinic')
+        $query->with(['doctor.polyclinic', 'reservations' => fn ($reservations) => $reservations
+            ->select(['id', 'schedule_id', 'appointment_time'])
+            ->whereDate('reservation_date', $date)->whereNotNull('appointment_time')->where('status', '!=', 'cancelled')])
             ->where('day_of_week', Carbon::parse($date)->dayOfWeek)
             ->where('is_active', true)
             ->whereHas('doctor', fn ($doctor) => $doctor->where('is_active', true)
@@ -55,16 +57,43 @@ class DoctorSchedule extends Model
     public function availabilityOn(string $date): self
     {
         $remaining = max(0, $this->max_quota - $this->booked_count);
+        $slots = $this->appointmentSlotsOn($date);
+        $occupied = $this->reservations->map(fn (Reservation $reservation): string => substr((string) $reservation->appointment_time, 0, 5))->all();
+        $freeSlots = array_values(array_diff($slots, $occupied));
+        $this->unsetRelation('reservations');
         $reason = match (true) {
             $this->closed_date?->toDateString() === $date => 'Jadwal ditutup',
-            Carbon::parse($date.' '.$this->start_time)->lte(now()) => 'Sesi sudah dimulai',
-            $remaining === 0 => 'Kuota penuh',
+            $slots === [] && Carbon::parse($date.' '.$this->start_time)->lte(now()) => 'Sesi sudah dimulai',
+            $slots === [] => 'Tidak ada slot 30 menit',
+            $remaining === 0 || $freeSlots === [] => 'Kuota penuh',
             default => null,
         };
 
-        return $this->setAttribute('remaining', $remaining)
+        return $this->setAttribute('remaining', $reason === null ? min($remaining, count($freeSlots)) : 0)
+            ->setAttribute('available_slots', $reason === null ? $freeSlots : [])
             ->setAttribute('available', $reason === null)
             ->setAttribute('unavailable_reason', $reason);
+    }
+
+    /** @return list<string> */
+    public function appointmentSlotsOn(string $date): array
+    {
+        $start = Carbon::parse($date.' '.$this->start_time);
+        $end = Carbon::parse($date.' '.$this->end_time);
+        $slot = $start->copy()->startOfHour()->addMinutes(intdiv($start->minute, 30) * 30);
+        if ($slot->lt($start)) {
+            $slot->addMinutes(30);
+        }
+
+        $times = [];
+        $now = now();
+        for (; $slot->copy()->addMinutes(30)->lte($end); $slot->addMinutes(30)) {
+            if ($slot->gt($now)) {
+                $times[] = $slot->format('H:i');
+            }
+        }
+
+        return $times;
     }
 
     /** @return BelongsTo<Doctor, $this> */

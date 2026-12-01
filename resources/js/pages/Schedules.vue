@@ -50,8 +50,8 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
 </script>
 <template>
     <ClinicLayout
-        title="Dokter & jadwal praktik"
-        description="Temukan dokter dan waktu kunjungan yang tepat. Reservasi tersedia hingga 30 hari ke depan."
+        title="Jadwal dokter"
+        description="Cari jadwal dokter hingga 7 hari ke depan."
     >
         <aside
             v-if="activeReservation"
@@ -74,9 +74,9 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
                 >Lihat janji saya</Link
             >
         </aside>
-        <form
-            class="card mb-7 flex flex-wrap items-end gap-4"
-            @submit.prevent="search"
+        <section
+            class="card mb-4 flex flex-wrap items-end gap-3"
+            aria-label="Filter jadwal dokter"
         >
             <DatePicker
                 v-model="filters.date"
@@ -86,7 +86,10 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
                 class="min-w-0 flex-[1_1_12rem]"
             />
             <label class="field min-w-0 flex-[1_1_12rem]"
-                >Poliklinik<select v-model="filters.polyclinic">
+                >Poliklinik<select
+                    v-model="filters.polyclinic"
+                    @change="search"
+                >
                     <option value="">Semua poliklinik</option>
                     <option
                         v-for="poli in polyclinics"
@@ -96,15 +99,10 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
                         {{ poli.name }}
                     </option>
                 </select></label
-            ><button class="btn">Cari jadwal →</button>
-        </form>
+            >
+        </section>
         <p class="mb-5 text-xs text-slate-500">
-            {{ schedules.length }} sesi ditemukan · Waktu Indonesia Barat ·
-            Kuota diperbarui setiap 15 detik
-        </p>
-        <p class="mb-5 text-sm text-slate-500">
-            Sesi yang masih tersedia ditampilkan lebih dahulu. Sesi penuh atau
-            sudah dimulai tetap ditampilkan sebagai informasi.
+            {{ schedules.length }} sesi ditemukan
         </p>
         <p v-if="loading" role="status" class="card text-sm text-slate-500">
             Memuat jadwal dokter…

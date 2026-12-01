@@ -34,7 +34,7 @@ const filters = reactive({ ...props.filters });
 <template>
     <ClinicLayout
         title="Laporan kunjungan & pendapatan"
-        description="Rekapitulasi berdasarkan tanggal kunjungan. Pendapatan mencakup pembayaran yang tercatat untuk kunjungan dalam periode pilihan."
+        description="Lihat kunjungan dan pembayaran pada periode yang dipilih."
     >
         <form
             class="card mb-7 flex flex-wrap items-end gap-4"
@@ -81,7 +81,8 @@ const filters = reactive({ ...props.filters });
                         })
                     "
                     class="btn-secondary text-xs"
-                    >↓ Unduh PDF</a
+                >
+                    Unduh PDF</a
                 ><a
                     :href="
                         reports.url({
@@ -89,7 +90,8 @@ const filters = reactive({ ...props.filters });
                         })
                     "
                     class="btn-secondary text-xs"
-                    >↓ Unduh Excel</a
+                >
+                    Unduh Excel</a
                 >
             </div>
         </div>

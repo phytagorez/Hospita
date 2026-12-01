@@ -12,11 +12,14 @@ defineProps<{ patient: Patient; reservations: Pagination<Reservation> }>();
 </script>
 <template>
     <ClinicLayout
-        :title="patient.user.name"
-        description="Identitas dasar dan riwayat kedatangan pasien."
+        title="Detail pasien"
+        description="Identitas dan riwayat kunjungan."
         ><div
-            class="card mb-8 grid gap-6 text-sm @min-[27rem]/content:grid-cols-2 @min-[55rem]/content:grid-cols-3"
+            class="card mb-5 grid gap-4 text-sm @min-[27rem]/content:grid-cols-2 @min-[55rem]/content:grid-cols-3"
         >
+            <h2 class="col-span-full text-lg font-semibold">
+                {{ patient.user.name }}
+            </h2>
             <div>
                 <p class="section-kicker">NO. REKAM MEDIS</p>
                 <p class="mt-2 font-mono break-all">{{ patient.no_rm }}</p>

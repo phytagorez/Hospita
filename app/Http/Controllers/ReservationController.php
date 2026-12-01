@@ -19,7 +19,7 @@ class ReservationController extends Controller
     public function create(Request $request): Response|RedirectResponse
     {
         $data = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(30)->toDateString()],
+            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()],
             'schedule' => ['nullable', 'integer', 'min:1'],
         ]);
         if (! $request->user()->patientProfile) {
@@ -43,7 +43,7 @@ class ReservationController extends Controller
             'date' => $date,
             'schedules' => $schedules,
             'today' => today()->toDateString(),
-            'maxDate' => today()->addDays(30)->toDateString(),
+            'maxDate' => today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString(),
         ]);
     }
 
@@ -53,9 +53,9 @@ class ReservationController extends Controller
             return redirect()->route('patient.profile');
         }
         $data = $request->validated();
-        $reservation = $booking->book($request->user()->patientProfile, $data['schedule_id'], $data['reservation_date'], $data['complaint']);
+        $reservation = $booking->book($request->user()->patientProfile, $data['schedule_id'], $data['reservation_date'], $data['complaint'], appointmentTime: $data['appointment_time'] ?? null);
 
-        return redirect()->route('reservations.show', $reservation)->with('success', 'Reservasi berhasil. Simpan tiket dan datang sebelum sesi dimulai.');
+        return redirect()->route('reservations.show', $reservation)->with('success', 'Reservasi berhasil. Simpan tiket dan datang sebelum waktu kunjungan.');
     }
 
     public function show(Request $request, Reservation $reservation): Response
@@ -73,6 +73,8 @@ class ReservationController extends Controller
                 'polyclinic' => $reservation->schedule->doctor->polyclinic->name,
                 'startTime' => $reservation->schedule->start_time,
                 'endTime' => $reservation->schedule->end_time,
+                'bookingCode' => $reservation->booking_code,
+                'appointmentTime' => $reservation->appointment_time,
                 'queueNumber' => $reservation->queue_number,
                 'status' => $reservation->status,
                 'complaint' => $reservation->complaint,
@@ -86,7 +88,7 @@ class ReservationController extends Controller
             ->where('queue_number', '<', $reservation->queue_number)
             ->where('status', '!=', 'cancelled')->count();
 
-        return Inertia::render('Ticket', ['reservation' => $reservation, 'estimate' => $start->copy()->addMinutes((int) ($patientsAhead * $duration / $reservation->schedule->max_quota))->format('H:i'), 'canCancel' => $request->user()->role === 'patient' && $reservation->status === 'booked' && $start->gt(now())]);
+        return Inertia::render('Ticket', ['reservation' => $reservation, 'estimate' => $reservation->appointment_time === null ? $start->copy()->addMinutes((int) ($patientsAhead * $duration / $reservation->schedule->max_quota))->format('H:i') : null, 'canCancel' => $request->user()->role === 'patient' && $reservation->status === 'booked' && $reservation->appointmentStartsAt()->gt(now())]);
     }
 
     public function destroy(Request $request, Reservation $reservation, BookingService $booking): RedirectResponse

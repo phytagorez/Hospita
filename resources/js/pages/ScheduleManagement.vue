@@ -4,13 +4,32 @@ import { router, useForm } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';
 import { confirmAction } from '@/lib/alerts';
 import ClinicLayout from '@/components/ClinicLayout.vue';
-import { store, update, destroy } from '@/routes/admin/master';
+import {
+    schedules as practice,
+    store,
+    update,
+    destroy,
+} from '@/routes/admin/master';
 import { days, type Doctor, type Schedule } from '@/types/clinic';
-defineProps<{ doctors: Doctor[]; schedules: Schedule[]; today: string }>();
+const props = defineProps<{
+    doctors: Doctor[];
+    schedules: Schedule[];
+    today: string;
+    selectedDay: number;
+}>();
+const showForm = ref(false);
+function changeDay(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    router.get(
+        practice.url(),
+        { day: value },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
 const editing = ref<number | null>(null);
 const form = useForm({
     doctor_id: '' as number | string,
-    day_of_week: 1,
+    day_of_week: props.selectedDay,
     start_time: '08:00',
     end_time: '12:00',
     max_quota: 20,
@@ -19,6 +38,7 @@ const form = useForm({
 });
 function edit(item: Schedule) {
     editing.value = item.id;
+    showForm.value = true;
     Object.assign(form, {
         doctor_id: item.doctor_id,
         day_of_week: item.day_of_week,
@@ -31,11 +51,19 @@ function edit(item: Schedule) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function submit() {
+    const savedDay = form.day_of_week;
     const options = {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();
             editing.value = null;
+            showForm.value = false;
+            if (savedDay !== props.selectedDay)
+                router.get(
+                    practice.url(),
+                    { day: savedDay },
+                    { preserveState: true, preserveScroll: true },
+                );
         },
     };
     if (editing.value)
@@ -61,9 +89,40 @@ async function remove(id: number) {
 <template>
     <ClinicLayout
         title="Jadwal praktik & kuota"
-        description="Atur sesi mingguan dan batas pasien. Gunakan tanggal penutupan untuk dokter yang berhalangan pada satu hari tertentu."
+        description="Kelola sesi dokter dan kuota berdasarkan hari praktik."
     >
-        <form class="card mb-8 flex flex-col gap-5" @submit.prevent="submit">
+        <div class="card mb-4 flex flex-wrap items-end justify-between gap-3">
+            <label class="field w-full max-w-56">
+                Hari praktik
+                <select :value="selectedDay" @change="changeDay">
+                    <option
+                        v-for="(day, index) in days"
+                        :key="day"
+                        :value="index"
+                    >
+                        {{ day }}
+                    </option>
+                </select>
+            </label>
+            <button
+                class="btn"
+                type="button"
+                :aria-expanded="showForm"
+                @click="
+                    form.reset();
+                    form.day_of_week = selectedDay;
+                    editing = null;
+                    showForm = !showForm;
+                "
+            >
+                {{ showForm ? 'Tutup formulir' : 'Tambah sesi' }}
+            </button>
+        </div>
+        <form
+            v-if="showForm"
+            class="card mb-4 flex flex-col gap-5"
+            @submit.prevent="submit"
+        >
             <h2 class="text-lg font-semibold">
                 {{ editing ? 'Edit sesi praktik' : 'Tambah sesi praktik' }}
             </h2>
@@ -211,7 +270,8 @@ async function remove(id: number) {
                             colspan="5"
                             class="py-12 text-center text-slate-400"
                         >
-                            Belum ada sesi praktik.
+                            Belum ada sesi praktik pada hari
+                            {{ days[selectedDay] }}.
                         </td>
                     </tr>
                 </tbody>

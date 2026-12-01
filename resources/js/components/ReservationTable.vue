@@ -47,7 +47,13 @@ defineProps<{ reservations: Reservation[]; showPatient?: boolean }>();
                         {{ item.schedule.doctor.name
                         }}<small class="mt-1 block text-xs text-slate-400"
                             >Poli {{ item.schedule.doctor.polyclinic.name }} ·
-                            {{ item.schedule.start_time.slice(0, 5) }}</small
+                            {{
+                                (
+                                    item.appointment_time ??
+                                    item.schedule.start_time
+                                ).slice(0, 5)
+                            }}
+                            WIB</small
                         >
                     </td>
                     <td class="font-mono text-lg">
@@ -59,12 +65,12 @@ defineProps<{ reservations: Reservation[]; showPatient?: boolean }>();
                             v-if="item.transaction"
                             :href="receipt(item.id)"
                             class="text-xs font-semibold text-blue-700 dark:text-blue-400"
-                            >Lihat nota ↗</Link
+                            >Lihat nota</Link
                         ><Link
                             v-else
                             :href="show(item.id)"
                             class="text-xs text-slate-500"
-                            >Detail →</Link
+                            >Detail</Link
                         >
                     </td>
                 </tr>

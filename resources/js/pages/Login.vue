@@ -1,60 +1,32 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ClinicLayout from '@/components/ClinicLayout.vue';
 import { store } from '@/routes/login';
 import { redirect } from '@/routes/google';
-defineProps<{ googleEnabled: boolean; localMode: boolean }>();
+import { create as register } from '@/routes/registration';
+import { request as forgot } from '@/routes/password';
+defineProps<{ googleEnabled: boolean }>();
 const form = useForm({ email: '', password: '', remember: false });
 const showPassword = ref(false);
 </script>
 <template>
-    <ClinicLayout
-        title="Senang melihat Anda kembali."
-        eyebrow="AKSES HOSPIA"
-        description="Masuk untuk mengelola kunjungan dan mendapatkan layanan yang lebih terencana."
-    >
+    <ClinicLayout title="Masuk">
         <div
-            class="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white @min-[42rem]/content:grid-cols-2 dark:border-slate-800 dark:bg-slate-900"
+            class="mx-auto my-[clamp(0.75rem,3cqi,2.5rem)] grid max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm @min-[45rem]/content:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] dark:border-slate-800 dark:bg-slate-900"
         >
             <section
-                class="flex min-w-0 flex-col justify-between gap-7 bg-blue-900 p-[clamp(1.25rem,4cqi,2.25rem)] text-white"
+                class="relative isolate hidden overflow-hidden bg-blue-950 @min-[45rem]/content:block"
             >
-                <div>
-                    <span class="text-xs tracking-[0.2em] text-blue-200"
-                        >UNTUK PASIEN</span
-                    >
-                    <h2 class="mt-5 text-3xl leading-tight font-semibold">
-                        Perawatan dimulai<br />dari satu langkah.
-                    </h2>
-                    <p class="mt-4 text-sm leading-7 text-blue-100/80">
-                        Gunakan akun Google Anda. Setelah masuk, lengkapi
-                        identitas untuk mendapatkan nomor rekam medis digital.
-                    </p>
-                </div>
-                <div>
-                    <a
-                        v-if="googleEnabled"
-                        :href="redirect.url()"
-                        class="flex items-center justify-center gap-3 rounded-xl bg-white p-3 text-sm font-semibold text-blue-900"
-                        ><span class="font-bold">G</span> Lanjutkan dengan
-                        Google</a
-                    >
-                    <p
-                        v-else
-                        class="rounded-xl border border-white/20 p-4 text-sm leading-6 text-blue-100"
-                    >
-                        Login Google sedang disiapkan oleh pengelola.<span
-                            v-if="localMode"
-                            class="mt-2 block"
-                            >Untuk pengujian lokal, gunakan akun pasien pada
-                            formulir di samping.</span
-                        >
-                    </p>
-                </div>
+                <img
+                    src="/images/consultation.jpg"
+                    alt=""
+                    class="absolute inset-0 -z-20 h-full w-full object-cover opacity-80"
+                    fetchpriority="high"
+                />
             </section>
             <form
-                class="flex min-w-0 flex-col gap-5 p-[clamp(1.25rem,4cqi,2.25rem)]"
+                class="flex min-w-0 flex-col justify-center gap-4 p-[clamp(1.5rem,4.6cqi,3rem)]"
                 @submit.prevent="
                     form.post(store().url, {
                         onFinish: () => form.reset('password'),
@@ -62,15 +34,9 @@ const showPassword = ref(false);
                 "
             >
                 <div>
-                    <span class="section-kicker">AKSES INTERNAL</span>
-                    <h2 class="mt-3 text-2xl font-semibold">Masuk ke akun</h2>
-                    <p class="mt-2 text-sm text-slate-500">
-                        {{
-                            localMode
-                                ? 'Admin dan akun pasien uji lokal.'
-                                : 'Khusus admin / resepsionis klinik.'
-                        }}
-                    </p>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Masuk ke akun
+                    </h1>
                 </div>
                 <label class="field"
                     >Email<input
@@ -78,10 +44,17 @@ const showPassword = ref(false);
                         type="email"
                         autocomplete="username"
                         required
-                        placeholder="nama@klinik.test"
+                        placeholder="nama@gmail.com"
                 /></label>
                 <div class="field">
-                    <label for="password">Kata sandi</label>
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="password">Kata sandi</label>
+                        <Link
+                            :href="forgot()"
+                            class="font-semibold text-blue-700 hover:underline dark:text-blue-300"
+                            >Lupa kata sandi?</Link
+                        >
+                    </div>
                     <div class="relative">
                         <input
                             id="password"
@@ -90,7 +63,6 @@ const showPassword = ref(false);
                             class="pr-14"
                             autocomplete="current-password"
                             required
-                            placeholder="Masukkan kata sandi"
                         />
                         <button
                             type="button"
@@ -129,11 +101,60 @@ const showPassword = ref(false);
                     />
                     Ingat saya</label
                 ><button class="btn justify-center" :disabled="form.processing">
-                    {{ form.processing ? 'Memeriksa...' : 'Masuk ke akun →' }}
+                    {{ form.processing ? 'Sedang masuk…' : 'Masuk' }}
                 </button>
-                <p class="text-xs leading-6 text-slate-400">
-                    Data identitas Anda hanya dapat diakses oleh petugas klinik
-                    yang berwenang.
+                <div
+                    v-if="googleEnabled"
+                    class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                >
+                    <span
+                        class="h-px flex-1 bg-slate-200 dark:bg-slate-700"
+                    ></span>
+                    atau
+                    <span
+                        class="h-px flex-1 bg-slate-200 dark:bg-slate-700"
+                    ></span>
+                </div>
+                <a
+                    v-if="googleEnabled"
+                    :href="redirect.url()"
+                    class="btn-secondary w-full"
+                    ><svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 48 48"
+                        aria-hidden="true"
+                        class="shrink-0"
+                    >
+                        <path
+                            fill="#4285F4"
+                            d="M43.61 24.46c0-1.36-.12-2.67-.34-3.93H24v7.44h11a9.4 9.4 0 0 1-4.08 6.17v5h6.61c3.87-3.58 6.08-8.85 6.08-14.68Z"
+                        />
+                        <path
+                            fill="#34A853"
+                            d="M24 44c5.5 0 10.13-1.82 13.51-4.93l-6.61-5c-1.83 1.23-4.16 1.96-6.9 1.96-5.32 0-9.83-3.59-11.44-8.41H5.74v5.15A20 20 0 0 0 24 44Z"
+                        />
+                        <path
+                            fill="#FBBC05"
+                            d="M12.56 27.62a12.03 12.03 0 0 1 0-7.24v-5.15H5.74a20 20 0 0 0 0 17.54l6.82-5.15Z"
+                        />
+                        <path
+                            fill="#EA4335"
+                            d="M24 11.97c3 0 5.69 1.03 7.81 3.05l5.86-5.86A19.22 19.22 0 0 0 24 4 20 20 0 0 0 5.74 15.23l6.82 5.15C14.17 15.56 18.68 11.97 24 11.97Z"
+                        />
+                    </svg>
+                    Lanjutkan dengan Google</a
+                >
+                <p
+                    class="text-center text-sm text-slate-600 dark:text-slate-300"
+                >
+                    Belum punya akun?
+                    <Link
+                        :href="register()"
+                        class="font-semibold text-blue-700 hover:underline dark:text-blue-300"
+                        >Daftar akun</Link
+                    >
                 </p>
             </form>
         </div>

@@ -128,3 +128,62 @@ test('booking keeps the chosen date and only offers sessions that still have sea
 test('visitors can open the service policies without an account', function () {
     $this->get(route('policies'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Policies'));
 });
+
+test('patients can choose a future half-hour slot and cannot double-book it', function () {
+    $schedule = DoctorSchedule::factory()->create(['start_time' => '06:30', 'end_time' => '09:00']);
+    $patient = PatientProfile::factory()->create();
+    $otherPatient = PatientProfile::factory()->create();
+    $date = '2026-11-09';
+    $payload = ['schedule_id' => $schedule->id, 'reservation_date' => $date, 'complaint' => 'Pemeriksaan kesehatan'];
+
+    $this->actingAs($patient->user)->get(route('reservations.create', ['date' => $date]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('schedules.0.available_slots', ['07:30', '08:00', '08:30'])
+            ->missing('schedules.0.reservations'));
+    $this->post(route('reservations.store'), $payload + ['appointment_time' => '07:45'])->assertSessionHasErrors('appointment_time');
+    $this->post(route('reservations.store'), $payload + ['appointment_time' => '07:30'])->assertSessionHasNoErrors();
+    $reservation = $patient->reservations()->sole();
+    expect(substr($reservation->appointment_time, 0, 5))->toBe('07:30');
+
+    $this->get(route('reservations.show', $reservation))
+        ->assertInertia(fn (Assert $page) => $page->where('canCancel', true)->where('estimate', null));
+    $this->actingAs($otherPatient->user)->get(route('reservations.create', ['date' => $date]))
+        ->assertInertia(fn (Assert $page) => $page->where('schedules.0.available_slots', ['08:00', '08:30']));
+    $this->post(route('reservations.store'), $payload + ['appointment_time' => '07:30'])->assertSessionHasErrors('appointment_time');
+
+    $this->actingAs($patient->user)->delete(route('reservations.destroy', $reservation))->assertSessionHasNoErrors();
+    $this->actingAs($otherPatient->user)->post(route('reservations.store'), $payload + ['appointment_time' => '07:30'])->assertSessionHasNoErrors();
+});
+
+test('practice management shows only the requested day and defaults to today', function () {
+    $monday = DoctorSchedule::factory()->create(['day_of_week' => 1]);
+    $sunday = DoctorSchedule::factory()->create(['day_of_week' => 0]);
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.master.schedules'))
+        ->assertInertia(fn (Assert $page) => $page->where('selectedDay', 1)->has('schedules', 1)->where('schedules.0.id', $monday->id));
+    $this->get(route('admin.master.schedules', ['day' => 0]))
+        ->assertInertia(fn (Assert $page) => $page->where('selectedDay', 0)->has('schedules', 1)->where('schedules.0.id', $sunday->id));
+});
+
+test('the booking window includes the seventh day and excludes later dates', function () {
+    $patient = PatientProfile::factory()->create();
+    $schedule = DoctorSchedule::factory()->create(['day_of_week' => 1]);
+    $this->actingAs($patient->user);
+
+    $this->get(route('schedules', ['date' => '2026-11-16']))
+        ->assertInertia(fn (Assert $page) => $page->where('maxDate', '2026-11-16'));
+    $this->get(route('reservations.create', ['date' => '2026-11-16']))
+        ->assertInertia(fn (Assert $page) => $page->where('maxDate', '2026-11-16'));
+    $this->from(route('schedules'))->get(route('schedules', ['date' => '2026-11-17']))
+        ->assertSessionHasErrors('date');
+    $this->from(route('reservations.create'))->get(route('reservations.create', ['date' => '2026-11-17']))
+        ->assertSessionHasErrors('date');
+
+    $data = ['schedule_id' => $schedule->id, 'complaint' => 'Pemeriksaan kesehatan', 'appointment_time' => '08:00'];
+    $this->post(route('reservations.store'), $data + ['reservation_date' => '2026-11-17'])
+        ->assertSessionHasErrors('reservation_date');
+    $this->post(route('reservations.store'), $data + ['reservation_date' => '2026-11-16'])
+        ->assertSessionHasNoErrors();
+    $this->assertDatabaseCount('reservations', 1);
+});
