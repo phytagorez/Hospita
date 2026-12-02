@@ -132,6 +132,7 @@ const nav = computed(() =>
     user.value?.role === 'admin'
         ? [
               { title: 'Dashboard', icon: 'grid', route: dashboard() },
+              { title: 'Kasir administrasi', icon: 'wallet', route: billing() },
               { title: 'Meja antrean', icon: 'ticket', route: queue() },
               { title: 'Poli & dokter', icon: 'doctor', route: master() },
               {
@@ -140,7 +141,6 @@ const nav = computed(() =>
                   route: management(),
               },
               { title: 'Database pasien', icon: 'users', route: patients() },
-              { title: 'Kasir administrasi', icon: 'wallet', route: billing() },
               { title: 'Laporan', icon: 'chart', route: reports() },
           ]
         : [
