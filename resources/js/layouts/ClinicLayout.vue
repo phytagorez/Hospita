@@ -196,7 +196,8 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
             @pointerup="closeDrawerOnBackdrop"
         >
             <div
-                class="mb-4 flex h-16 shrink-0 items-center gap-2 border-b border-slate-100 px-1 dark:border-slate-800"
+                class="mb-4 flex shrink-0 items-center gap-2 border-b border-slate-100 px-1 py-3 dark:border-slate-800"
+                :class="desktopSidebar && compact ? 'flex-col' : 'min-h-16'"
             >
                 <Link
                     :href="home()"
@@ -226,6 +227,21 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                     @click="closeDrawer"
                 >
                     <ClinicIcon name="close" :size="19" />
+                </button>
+                <button
+                    v-if="desktopSidebar"
+                    type="button"
+                    :class="{ 'ml-auto': !compact }"
+                    class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-lg text-slate-600 hover:bg-blue-50 hover:text-blue-800 dark:border-slate-700 dark:text-slate-300"
+                    :aria-label="
+                        compact ? 'Perluas sidebar' : 'Ringkas sidebar'
+                    "
+                    :title="compact ? 'Perluas sidebar' : 'Ringkas sidebar'"
+                    :aria-expanded="!compact"
+                    aria-controls="clinic-sidebar"
+                    @click="toggleSidebar"
+                >
+                    <ClinicIcon name="sidebar" :size="18" />
                 </button>
             </div>
             <p
@@ -322,21 +338,6 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                             @click="openDrawer"
                         >
                             <ClinicIcon name="menu" />
-                        </button>
-                        <button
-                            type="button"
-                            class="hidden size-9 items-center justify-center rounded-lg border border-slate-200 text-lg text-slate-600 hover:bg-blue-50 hover:text-blue-800 lg:flex dark:border-slate-700 dark:text-slate-300"
-                            :aria-label="
-                                compact ? 'Perluas sidebar' : 'Ringkas sidebar'
-                            "
-                            :title="
-                                compact ? 'Perluas sidebar' : 'Ringkas sidebar'
-                            "
-                            :aria-expanded="!compact"
-                            aria-controls="clinic-sidebar"
-                            @click="toggleSidebar"
-                        >
-                            <ClinicIcon name="sidebar" :size="18" />
                         </button>
                         <h1
                             class="min-w-0 text-base font-semibold tracking-tight sm:text-xl"

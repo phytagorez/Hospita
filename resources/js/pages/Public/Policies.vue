@@ -70,11 +70,11 @@ const sections = [
             ],
             [
                 'Kedatangan dan tiket',
-                'Datang sebelum sesi dimulai dan tunjukkan tiket atau kode booking Anda kepada petugas. Jangan membagikan kode di ruang publik. Urutan pemeriksaan mengikuti antrean dan perkiraan waktu dapat berubah.',
+                'Tunjukkan tiket atau kode booking kepada petugas selama slot 30 menit sejak jam janji Anda. Untuk reservasi tanpa jam janji, check-in dibuka selama sesi dokter. Simpan kode booking Anda dan berikan hanya kepada petugas klinik.',
             ],
             [
                 'Pembatalan dan perubahan jadwal',
-                'Pembatalan mandiri dapat dilakukan sebelum sesi dimulai dan sebelum check-in. Untuk memilih jam lain, batalkan janji lama selagi pembatalan tersedia, lalu buat janji baru sesuai kuota. Hubungi meja pendaftaran jika sesi diubah oleh fasilitas atau pembatalan mandiri sudah tidak tersedia.',
+                'Pembatalan mandiri dapat dilakukan sebelum jam janji dan sebelum check-in. Untuk memilih jam lain, batalkan janji lama selagi pembatalan tersedia, lalu buat janji baru sesuai kuota. Hubungi meja pendaftaran jika sesi diubah oleh fasilitas atau pembatalan mandiri sudah tidak tersedia.',
             ],
         ],
     },

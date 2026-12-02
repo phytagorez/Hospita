@@ -97,6 +97,66 @@ async function remove(entity: string, id: number) {
         title="Poliklinik & dokter"
         description="Atur layanan, tarif, dan data dokter."
     >
+        <div v-if="!showDoctor" class="mb-4 flex justify-end">
+            <button type="button" class="btn" @click="showDoctor = true">
+                Tambah dokter
+            </button>
+        </div>
+        <form
+            v-if="showDoctor"
+            class="card mb-5 grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2 dark:border-slate-700 dark:bg-slate-800/50"
+            @submit.prevent="saveDoctor"
+        >
+            <h2 class="text-base font-semibold md:col-span-2">
+                {{ doctorId ? 'Edit dokter' : 'Tambah dokter' }}
+            </h2>
+            <label class="field"
+                >Nama & gelar<input
+                    v-model="doctor.name"
+                    v-focus
+                    required
+                    maxlength="150" /></label
+            ><label class="field"
+                >Nomor SIP<input
+                    v-model="doctor.sip_number"
+                    required
+                    maxlength="100" /></label
+            ><label class="field"
+                >Poliklinik<select v-model="doctor.polyclinic_id" required>
+                    <option value="" disabled>Pilih poli</option>
+                    <option
+                        v-for="item in polyclinics"
+                        :key="item.id"
+                        :value="item.id"
+                    >
+                        {{ item.name }}
+                    </option>
+                </select></label
+            ><label class="field"
+                >URL foto (HTTPS, opsional)<input
+                    v-model="doctor.photo"
+                    type="url"
+                    maxlength="255"
+                    placeholder="https://..." /></label
+            ><label class="flex items-center gap-2 text-sm"
+                ><input
+                    v-model="doctor.is_active"
+                    type="checkbox"
+                    class="size-4 accent-blue-700"
+                />
+                Dokter aktif</label
+            >
+            <div class="flex gap-2 md:col-span-2">
+                <button class="btn" :disabled="doctor.processing">Simpan</button
+                ><button
+                    type="button"
+                    class="btn-secondary"
+                    @click="closeDoctor"
+                >
+                    Batal
+                </button>
+            </div>
+        </form>
         <section
             class="card mb-5 overflow-hidden !p-0"
             aria-labelledby="poli-list-title"
@@ -260,71 +320,7 @@ async function remove(entity: string, id: number) {
                 <h2 id="doctor-list-title" class="text-base font-semibold">
                     Daftar dokter
                 </h2>
-                <button
-                    v-if="!showDoctor"
-                    type="button"
-                    class="btn"
-                    @click="showDoctor = true"
-                >
-                    Tambah dokter
-                </button>
             </header>
-            <form
-                v-if="showDoctor"
-                class="mx-4 mb-4 grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:mx-5 md:grid-cols-2 dark:border-slate-700 dark:bg-slate-800/50"
-                @submit.prevent="saveDoctor"
-            >
-                <h2 class="text-base font-semibold md:col-span-2">
-                    {{ doctorId ? 'Edit dokter' : 'Tambah dokter' }}
-                </h2>
-                <label class="field"
-                    >Nama & gelar<input
-                        v-model="doctor.name"
-                        v-focus
-                        required
-                        maxlength="150" /></label
-                ><label class="field"
-                    >Nomor SIP<input
-                        v-model="doctor.sip_number"
-                        required
-                        maxlength="100" /></label
-                ><label class="field"
-                    >Poliklinik<select v-model="doctor.polyclinic_id" required>
-                        <option value="" disabled>Pilih poli</option>
-                        <option
-                            v-for="item in polyclinics"
-                            :key="item.id"
-                            :value="item.id"
-                        >
-                            {{ item.name }}
-                        </option>
-                    </select></label
-                ><label class="field"
-                    >URL foto (HTTPS, opsional)<input
-                        v-model="doctor.photo"
-                        type="url"
-                        maxlength="255"
-                        placeholder="https://..." /></label
-                ><label class="flex items-center gap-2 text-sm"
-                    ><input
-                        v-model="doctor.is_active"
-                        type="checkbox"
-                        class="size-4 accent-blue-700"
-                    />
-                    Dokter aktif</label
-                >
-                <div class="flex gap-2 md:col-span-2">
-                    <button class="btn" :disabled="doctor.processing">
-                        Simpan</button
-                    ><button
-                        type="button"
-                        class="btn-secondary"
-                        @click="closeDoctor"
-                    >
-                        Batal
-                    </button>
-                </div>
-            </form>
             <div
                 class="table-wrap rounded-none border-x-0 border-b-0"
                 role="region"

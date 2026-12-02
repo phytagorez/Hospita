@@ -4,7 +4,7 @@ import ClinicIcon from '@/components/ClinicIcon.vue';
 
 const props = defineProps<{
     label: string;
-    min: string;
+    min?: string;
     max?: string;
     clearable?: boolean;
     inline?: boolean;
@@ -50,7 +50,9 @@ const cells = computed(() => {
         index < gap ? '' : iso(year, monthIndex, index - gap + 1),
     );
 });
-const canGoBack = computed(() => month.value > props.min.slice(0, 7));
+const canGoBack = computed(
+    () => !props.min || month.value > props.min.slice(0, 7),
+);
 const canGoForward = computed(
     () => !props.max || month.value < props.max.slice(0, 7),
 );
@@ -65,12 +67,15 @@ function moveMonth(offset: number) {
 
 function selectedMonth() {
     const selected = model.value;
+    const today = new Date();
     return (
         selected &&
-        selected >= props.min &&
+        (!props.min || selected >= props.min) &&
         (!props.max || selected <= props.max)
             ? selected
-            : props.min
+            : (props.min ??
+              props.max ??
+              iso(today.getFullYear(), today.getMonth(), today.getDate()))
     ).slice(0, 7);
 }
 
@@ -191,7 +196,7 @@ function select(value: string) {
                             :aria-label="dayFormat.format(date(value))"
                             :aria-pressed="model === value"
                             :disabled="
-                                value < min ||
+                                (min !== undefined && value < min) ||
                                 (max !== undefined && value > max)
                             "
                             class="mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-xs transition focus-visible:outline-blue-600 disabled:text-slate-400 sm:text-sm"

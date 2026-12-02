@@ -29,6 +29,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['doctor_id', 'day_of_week', 'start_time', 'end_time', 'max_quota', 'is_active', 'closed_date'])]
 class DoctorSchedule extends Model
 {
+    public const APPOINTMENT_MINUTES = 30;
+
     /** @use HasFactory<DoctorScheduleFactory> */
     use HasFactory;
 
@@ -63,7 +65,7 @@ class DoctorSchedule extends Model
         $this->unsetRelation('reservations');
         $reason = match (true) {
             $this->closed_date?->toDateString() === $date => 'Jadwal ditutup',
-            $slots === [] && Carbon::parse($date.' '.$this->start_time)->lte(now()) => 'Sesi sudah dimulai',
+            $slots === [] && Carbon::parse($date.' '.$this->start_time)->lte(now()) => 'Sesi sudah berakhir',
             $slots === [] => 'Tidak ada slot 30 menit',
             $remaining === 0 || $freeSlots === [] => 'Kuota penuh',
             default => null,
@@ -80,14 +82,14 @@ class DoctorSchedule extends Model
     {
         $start = Carbon::parse($date.' '.$this->start_time);
         $end = Carbon::parse($date.' '.$this->end_time);
-        $slot = $start->copy()->startOfHour()->addMinutes(intdiv($start->minute, 30) * 30);
+        $slot = $start->copy()->startOfHour()->addMinutes(intdiv($start->minute, self::APPOINTMENT_MINUTES) * self::APPOINTMENT_MINUTES);
         if ($slot->lt($start)) {
-            $slot->addMinutes(30);
+            $slot->addMinutes(self::APPOINTMENT_MINUTES);
         }
 
         $times = [];
         $now = now();
-        for (; $slot->copy()->addMinutes(30)->lte($end); $slot->addMinutes(30)) {
+        for (; $slot->copy()->addMinutes(self::APPOINTMENT_MINUTES)->lte($end); $slot->addMinutes(self::APPOINTMENT_MINUTES)) {
             if ($slot->gt($now)) {
                 $times[] = $slot->format('H:i');
             }

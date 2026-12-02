@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
+import DatePicker from '@/components/DatePicker.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { index, store } from '@/routes/admin/billing';
 import { receipt } from '@/routes/reservations';
@@ -51,15 +52,15 @@ function submit() {
                 </p>
             </div>
             <form
-                class="card flex items-end gap-3"
+                class="card flex flex-wrap items-end gap-3"
                 @submit.prevent="router.get(index().url, { date })"
             >
-                <label class="field flex-1"
-                    >Tanggal kunjungan<input
-                        v-model="date"
-                        type="date"
-                        required /></label
-                ><button class="btn-secondary">Lihat</button>
+                <DatePicker
+                    v-model="date"
+                    label="Tanggal kunjungan"
+                    class="min-w-0 flex-1"
+                />
+                <button class="btn-secondary">Lihat</button>
             </form>
         </div>
         <form

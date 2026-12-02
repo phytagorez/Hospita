@@ -68,7 +68,9 @@ class MasterDataController extends Controller
                 if ($data['max_quota'] < $largest) {
                     throw ValidationException::withMessages(['max_quota' => 'Kuota tidak boleh kurang dari jumlah reservasi yang sudah masuk.']);
                 }
-                $this->validateSchedule($data, $model->id);
+                if ($structural || ($data['is_active'] && ! $model->is_active)) {
+                    $this->validateSchedule($data, $model->id);
+                }
             }
             if ($model instanceof Doctor && (int) $data['polyclinic_id'] !== $model->polyclinic_id
                 && Reservation::whereHas('schedule', fn ($query) => $query->where('doctor_id', $model->id))->exists()) {
@@ -135,10 +137,13 @@ class MasterDataController extends Controller
     private function validateSchedule(array $data, ?int $id = null): void
     {
         Doctor::whereKey($data['doctor_id'])->lockForUpdate()->firstOrFail();
-        $overlap = DoctorSchedule::where('doctor_id', $data['doctor_id'])->where('day_of_week', $data['day_of_week'])->where('is_active', true)
-            ->when($id, fn ($query) => $query->whereKeyNot($id))->where('start_time', '<', $data['end_time'])->where('end_time', '>', $data['start_time'])->exists();
-        if ($data['is_active'] && $overlap) {
-            throw ValidationException::withMessages(['start_time' => 'Sesi bertumpang tindih dengan jadwal dokter yang sudah ada.']);
+        $conflict = DoctorSchedule::where('doctor_id', $data['doctor_id'])->where('day_of_week', $data['day_of_week'])
+            ->when($id, fn ($query) => $query->whereKeyNot($id))
+            ->whereTime('start_time', '<', $data['end_time'].':00')->whereTime('end_time', '>', $data['start_time'].':00')
+            ->orderBy('start_time')->first();
+        if ($conflict) {
+            $times = substr($conflict->start_time, 0, 5).'–'.substr($conflict->end_time, 0, 5).' WIB';
+            throw ValidationException::withMessages(['start_time' => 'Jadwal bertabrakan dengan sesi dokter pukul '.$times.' pada hari yang sama.']);
         }
     }
 }

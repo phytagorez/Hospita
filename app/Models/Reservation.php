@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property int $admin_fee
  * @property Carbon|null $checked_in_at
+ * @property CarbonInterface $updated_at
  * @property-read PatientProfile $patient
  * @property-read DoctorSchedule $schedule
  * @property-read Transaction|null $transaction
@@ -53,6 +55,19 @@ class Reservation extends Model
     public function appointmentStartsAt(): Carbon
     {
         return Carbon::parse($this->reservation_date->toDateString().' '.($this->appointment_time ?? $this->schedule->start_time));
+    }
+
+    public function checkInClosesAt(): Carbon
+    {
+        return $this->appointment_time === null
+            ? Carbon::parse($this->reservation_date->toDateString().' '.$this->schedule->end_time)
+            : $this->appointmentStartsAt()->addMinutes(DoctorSchedule::APPOINTMENT_MINUTES);
+    }
+
+    public function examinationFinishesAt(): CarbonInterface
+    {
+        // The examination transition is the last write to a reservation while it is examining.
+        return $this->updated_at->copy()->addMinutes(DoctorSchedule::APPOINTMENT_MINUTES);
     }
 
     /** @return BelongsTo<PatientProfile, $this> */

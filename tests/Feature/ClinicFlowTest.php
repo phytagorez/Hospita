@@ -70,6 +70,9 @@ test('cancellation frees quota while preserving queue numbering', function () {
 
     $this->actingAs($first->patient->user)->delete(route('reservations.destroy', $first))->assertRedirect();
     $this->assertDatabaseHas('reservations', ['id' => $first->id, 'status' => 'cancelled']);
+    $this->get(route('reservations.qr', $first))->assertNotFound();
+    $this->get(route('reservations.show', $first))
+        ->assertInertia(fn (Assert $page) => $page->where('reservation.status', 'cancelled')->where('canCancel', false));
 
     $patient = PatientProfile::factory()->create();
     $this->actingAs($patient->user)->post(route('reservations.store'), ['schedule_id' => $schedule->id, 'reservation_date' => '2026-11-09', 'complaint' => 'Pemeriksaan pengganti'])->assertSessionHasNoErrors();
@@ -102,17 +105,43 @@ test('patients cannot view cancel or download another patient ticket', function 
 })->with(['show', 'qr', 'receipt', 'destroy']);
 
 test('check in calling skipping and completion follow the queue state machine', function () {
-    $reservation = Reservation::factory()->create();
+    $reservation = Reservation::factory()->create(['appointment_time' => '09:30']);
     $this->actingAs(User::factory()->admin()->create());
 
+    $this->travelTo(Carbon::parse('2026-11-09 09:30:00', 'Asia/Jakarta'));
     $this->post(route('admin.queue.check-in'), ['booking_code' => $reservation->booking_code])->assertSessionHasNoErrors();
     $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'waiting']);
     $this->patch(route('admin.queue.update', $reservation), ['status' => 'skipped'])->assertSessionHasNoErrors();
     $this->patch(route('admin.queue.update', $reservation), ['status' => 'waiting'])->assertSessionHasNoErrors();
     $this->patch(route('admin.queue.update', $reservation), ['status' => 'examining'])->assertSessionHasNoErrors();
+    $this->travel(29)->minutes();
+    $this->patch(route('admin.queue.update', $reservation), ['status' => 'completed'])
+        ->assertSessionHasErrors(['status' => 'Pemeriksaan dapat diselesaikan mulai pukul 10:00 WIB.']);
+    $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'examining']);
+
+    $this->travel(1)->minute();
     $this->patch(route('admin.queue.update', $reservation), ['status' => 'completed'])->assertSessionHasNoErrors();
     $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'completed']);
+
+    $this->actingAs($reservation->patient->user)->get(route('reservations.show', $reservation))
+        ->assertInertia(fn (Assert $page) => $page->where('reservation.status', 'completed'));
 });
+
+test('check in is refused outside the booked time slot through either queue route', function (string $time, string $message) {
+    $reservation = Reservation::factory()->create(['appointment_time' => '09:30']);
+    $this->actingAs(User::factory()->admin()->create());
+    $this->travelTo(Carbon::parse('2026-11-09 '.$time, 'Asia/Jakarta'));
+
+    $this->post(route('admin.queue.check-in'), ['booking_code' => $reservation->booking_code])
+        ->assertSessionHasErrors(['status' => $message]);
+    $this->patch(route('admin.queue.update', $reservation), ['status' => 'waiting'])
+        ->assertSessionHasErrors(['status' => $message]);
+
+    $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'booked', 'checked_in_at' => null]);
+})->with([
+    'just before slot start' => ['09:29:59', 'Check-in dibuka pukul 09:30 WIB.'],
+    'at slot end' => ['10:00:00', 'Waktu check-in berakhir pukul 10:00 WIB.'],
+]);
 
 test('invalid transitions and visits on another date are rejected', function (string $status, string $date) {
     $reservation = Reservation::factory()->create(['status' => $status, 'reservation_date' => $date]);

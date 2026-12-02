@@ -23,7 +23,8 @@ class QueueController extends Controller
         return Inertia::render('Admin/Queue', [
             'reservations' => Reservation::with(['patient.user', 'schedule.doctor.polyclinic'])
                 ->whereDate('reservation_date', today())
-                ->orderBy('schedule_id')->orderBy('queue_number')->get(),
+                ->orderBy('schedule_id')->orderBy('queue_number')->get()
+                ->each(fn (Reservation $reservation) => $reservation->setAttribute('action_block', $this->actionBlock($reservation))),
             'schedules' => DoctorSchedule::with('doctor.polyclinic')->where('day_of_week', today()->dayOfWeek)->orderBy('start_time')->get(),
             'today' => today()->toDateString(),
         ]);
@@ -88,6 +89,12 @@ class QueueController extends Controller
             if (! $reservation->reservation_date->isToday() || ! in_array($status, $allowed[$reservation->status] ?? [], true)) {
                 throw ValidationException::withMessages(['status' => 'Perubahan status tidak valid atau kunjungan bukan hari ini.']);
             }
+            if (($reservation->status === 'booked' || $status === 'completed') && ($block = $this->actionBlock($reservation)) !== null) {
+                throw ValidationException::withMessages(['status' => $block]);
+            }
+            if ($status === 'examining' && $reservation->booking_type === 'online' && $reservation->appointmentStartsAt()->isFuture()) {
+                throw ValidationException::withMessages(['status' => 'Pemeriksaan dapat dimulai pada jam janji pasien.']);
+            }
             if ($status === 'examining' && Reservation::where('schedule_id', $reservation->schedule_id)->whereDate('reservation_date', today())->where('status', 'examining')->exists()) {
                 throw ValidationException::withMessages(['status' => 'Selesaikan pasien yang sedang diperiksa pada sesi ini terlebih dahulu.']);
             }
@@ -95,5 +102,25 @@ class QueueController extends Controller
         }, 5);
 
         return back()->with('success', 'Status antrean berhasil diperbarui.');
+    }
+
+    private function actionBlock(Reservation $reservation): ?string
+    {
+        if ($reservation->status === 'booked') {
+            $start = $reservation->appointmentStartsAt();
+            $end = $reservation->checkInClosesAt();
+
+            return match (true) {
+                $start->isFuture() => 'Check-in dibuka pukul '.$start->format('H:i').' WIB.',
+                ! $end->isFuture() => 'Waktu check-in berakhir pukul '.$end->format('H:i').' WIB.',
+                default => null,
+            };
+        }
+
+        if ($reservation->status === 'examining' && ($finish = $reservation->examinationFinishesAt())->isFuture()) {
+            return 'Pemeriksaan dapat diselesaikan mulai pukul '.$finish->format('H:i').' WIB.';
+        }
+
+        return null;
     }
 }

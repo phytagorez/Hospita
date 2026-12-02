@@ -30,6 +30,9 @@ class ReportController extends Controller
             ->when($data['polyclinic'] ?? null, fn ($q, $id) => $q->whereHas('schedule.doctor', fn ($d) => $d->where('polyclinic_id', $id)))
             ->orderBy('reservation_date')->orderBy('id');
         $visits = (clone $query)->get();
+        if (! empty($data['format']) && $visits->isEmpty()) {
+            abort(404, 'Tidak ada kunjungan untuk diunduh pada periode dan poliklinik yang dipilih.');
+        }
         $summary = $visits->groupBy(fn ($item) => $item->schedule->doctor->polyclinic->name)->map(fn ($items, $name) => [
             'name' => $name, 'visits' => $items->count(), 'completed' => $items->where('status', 'completed')->count(),
             'revenue' => $items->sum(fn ($item) => $item->transaction->total_amount ?? 0),
@@ -43,7 +46,7 @@ class ReportController extends Controller
         if (! empty($data['format'])) {
             $rows = [['Tanggal', 'Booking', 'No RM', 'Pasien', 'Poli', 'Dokter', 'Status', 'Metode', 'Total (Rp)']];
             $details = [];
-            foreach ($query->lazy(500) as $item) {
+            foreach ($visits as $item) {
                 $rows[] = [$item->reservation_date->toDateString(), $item->booking_code, $item->patient->no_rm, $item->patient->user->name,
                     $item->schedule->doctor->polyclinic->name, $item->schedule->doctor->name, $item->status, $item->transaction->payment_method ?? '-', $item->transaction->total_amount ?? 0];
                 $details[] = $item->reservation_date->toDateString().' | '.$item->booking_code.' | '.$item->patient->user->name;

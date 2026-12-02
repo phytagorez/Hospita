@@ -67,6 +67,7 @@ export type Reservation = {
     schedule: Schedule;
     reservation_date: string;
     appointment_time: string | null;
+    action_block?: string | null;
     queue_number: number;
     complaint: string;
     booking_type: string;

@@ -10,6 +10,7 @@ const props = defineProps<{
     scheduleId: number;
     date: string;
     schedules: Schedule[];
+    sessionsEnded: boolean;
     today: string;
     maxDate: string;
 }>();
@@ -94,7 +95,11 @@ function changeDate(date: string) {
     );
 }
 
-const poll = usePoll(15000, { only: ['schedules'] }, { autoStart: false });
+const poll = usePoll(
+    15000,
+    { only: ['schedules', 'sessionsEnded'] },
+    { autoStart: false },
+);
 onMounted(poll.start);
 watch(
     () => loading.value || form.processing,
@@ -174,7 +179,11 @@ function submit() {
                             v-else-if="!doctors.length"
                             class="text-sm text-slate-600 dark:text-slate-300"
                         >
-                            Tidak ada dokter yang tersedia. Pilih tanggal lain.
+                            {{
+                                sessionsEnded
+                                    ? 'Sesi sudah berakhir. Pilih tanggal lain.'
+                                    : 'Tidak ada dokter yang tersedia. Pilih tanggal lain.'
+                            }}
                         </p>
                         <p
                             v-else-if="!doctorId"

@@ -46,7 +46,7 @@ test('available sessions appear before started full and closed sessions', functi
 
     $this->actingAs($patient->user)->get(route('schedules'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->has('schedules', 4)->where('schedules.0.id', $free->id)->where('schedules.0.available', true)
-        ->where('schedules.1.id', $started->id)->where('schedules.1.unavailable_reason', 'Sesi sudah dimulai')
+        ->where('schedules.1.id', $started->id)->where('schedules.1.unavailable_reason', 'Sesi sudah berakhir')
         ->where('schedules.2.id', $full->id)->where('schedules.2.unavailable_reason', 'Kuota penuh')
         ->where('schedules.3.id', $closed->id)->where('schedules.3.unavailable_reason', 'Jadwal ditutup'));
 });

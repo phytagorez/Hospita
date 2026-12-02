@@ -132,6 +132,16 @@ const isClosed = (schedule: Schedule) =>
         </article>
     </div>
 
+    <section v-scroll-reveal class="mb-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-semibold">Detail reservasi aktif</h2>
+            <span class="text-[10px] text-slate-400"
+                >Maksimal 20 reservasi terdekat</span
+            >
+        </div>
+        <ReservationTable :reservations="reservations" show-patient />
+    </section>
+
     <div
         v-scroll-reveal
         class="mb-5 grid gap-4 @min-[43rem]/content:grid-cols-2"
@@ -437,14 +447,4 @@ const isClosed = (schedule: Schedule) =>
             </section>
         </div>
     </div>
-
-    <section v-scroll-reveal class="mt-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-semibold">Detail reservasi aktif</h2>
-            <span class="text-[10px] text-slate-400"
-                >Maksimal 20 reservasi terdekat</span
-            >
-        </div>
-        <ReservationTable :reservations="reservations" show-patient />
-    </section>
 </template>

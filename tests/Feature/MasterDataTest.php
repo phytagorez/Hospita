@@ -101,3 +101,18 @@ test('admins cannot pick a past closure date and can edit a session with a previ
     $this->post(route('admin.master.store', 'schedules'), $data)->assertSessionHasErrors(['closed_date']);
     $this->put(route('admin.master.update', ['schedules', $schedule->id]), $data)->assertSessionHasNoErrors();
 });
+
+test('a contained time range conflicts with an inactive session but adjacent ranges are allowed', function () {
+    $schedule = DoctorSchedule::factory()->create(['is_active' => false, 'start_time' => '08:00:00', 'end_time' => '12:00:00']);
+    $data = ['doctor_id' => $schedule->doctor_id, 'day_of_week' => $schedule->day_of_week, 'start_time' => '09:00', 'end_time' => '12:00', 'max_quota' => 8, 'is_active' => true];
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->post(route('admin.master.store', 'schedules'), $data)
+        ->assertSessionHasErrors(['start_time' => 'Jadwal bertabrakan dengan sesi dokter pukul 08:00–12:00 WIB pada hari yang sama.']);
+    $this->post(route('admin.master.store', 'schedules'), [...$data, 'start_time' => '06:00', 'end_time' => '08:00'])
+        ->assertSessionHasNoErrors();
+    $this->post(route('admin.master.store', 'schedules'), [...$data, 'start_time' => '12:00', 'end_time' => '14:00'])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseCount('doctor_schedules', 3);
+});

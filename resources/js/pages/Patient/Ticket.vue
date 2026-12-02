@@ -30,9 +30,38 @@ function print() {
 <template>
     <ClinicLayout
         title="Tiket reservasi"
-        description="Tunjukkan kode QR saat tiba di klinik."
+        :description="
+            reservation.status === 'booked'
+                ? 'Tunjukkan kode QR kepada petugas pada jam kunjungan.'
+                : 'Lihat status dan rincian kunjungan Anda.'
+        "
     >
         <article
+            v-if="reservation.status === 'cancelled'"
+            class="card mx-auto max-w-3xl"
+        >
+            <StatusBadge status="cancelled" />
+            <h2 class="mt-4 text-xl font-semibold">Reservasi dibatalkan</h2>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                Tiket ini sudah tidak berlaku untuk check-in.
+            </p>
+            <p class="mt-4 text-sm font-medium">
+                {{ reservation.schedule.doctor.name }} · Poli
+                {{ reservation.schedule.doctor.polyclinic.name }}
+            </p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {{ dateLabel(reservation.reservation_date) }} ·
+                {{
+                    (
+                        reservation.appointment_time ??
+                        reservation.schedule.start_time
+                    ).slice(0, 5)
+                }}
+                WIB
+            </p>
+        </article>
+        <article
+            v-else
             class="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
         >
             <header
@@ -102,6 +131,7 @@ function print() {
                     class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 p-5 dark:border-slate-700"
                 >
                     <img
+                        v-if="reservation.status === 'booked'"
                         :src="qr.url(reservation.id)"
                         alt="QR kode booking untuk check-in"
                         width="192"
@@ -116,8 +146,11 @@ function print() {
                     <p
                         class="mt-2 text-center text-xs leading-5 text-slate-400"
                     >
-                        Tunjukkan kepada petugas resepsionis.<br />QR ini tidak
-                        melakukan check-in otomatis.
+                        {{
+                            reservation.status === 'booked'
+                                ? 'Tunjukkan QR kepada petugas resepsionis untuk check-in.'
+                                : 'Simpan kode booking sebagai referensi kunjungan.'
+                        }}
                     </p>
                 </div>
             </div>

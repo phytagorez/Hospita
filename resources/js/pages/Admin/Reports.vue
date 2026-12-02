@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { router } from '@inertiajs/vue3';
+import DatePicker from '@/components/DatePicker.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
@@ -42,18 +43,19 @@ const filters = reactive({ ...props.filters });
                 router.get(reports().url, filters, { preserveState: true })
             "
         >
+            <DatePicker
+                v-model="filters.from"
+                label="Dari tanggal"
+                :max="filters.to"
+                class="flex-[1_1_10rem]"
+            />
+            <DatePicker
+                v-model="filters.to"
+                label="Sampai tanggal"
+                :min="filters.from"
+                class="flex-[1_1_10rem]"
+            />
             <label class="field flex-[1_1_10rem]"
-                >Dari tanggal<input
-                    v-model="filters.from"
-                    type="date"
-                    required /></label
-            ><label class="field flex-[1_1_10rem]"
-                >Sampai tanggal<input
-                    v-model="filters.to"
-                    type="date"
-                    :min="filters.from"
-                    required /></label
-            ><label class="field flex-[1_1_10rem]"
                 >Poliklinik<select v-model="filters.polyclinic">
                     <option value="">Semua poli</option>
                     <option
@@ -73,7 +75,7 @@ const filters = reactive({ ...props.filters });
                     money(summary.reduce((sum, item) => sum + item.revenue, 0))
                 }}</strong>
             </p>
-            <div class="flex gap-3">
+            <div v-if="reservations.total > 0" class="flex flex-wrap gap-3">
                 <a
                     :href="
                         reports.url({
@@ -94,6 +96,9 @@ const filters = reactive({ ...props.filters });
                     Unduh Excel</a
                 >
             </div>
+            <p v-else class="text-sm text-slate-500">
+                Tidak ada data untuk diunduh pada filter ini.
+            </p>
         </div>
         <div
             v-if="summary.length"

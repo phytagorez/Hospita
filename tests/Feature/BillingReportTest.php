@@ -57,3 +57,12 @@ test('patients cannot create payments for their visits', function () {
     $this->actingAs($reservation->patient->user)->post(route('admin.billing.store', $reservation), ['consultation_fee' => 0, 'payment_method' => 'cash'])->assertForbidden();
     $this->assertDatabaseCount('transactions', 0);
 });
+
+test('empty report filters cannot be exported as downloads', function (string $format) {
+    Reservation::factory()->create(['reservation_date' => '2026-11-09']);
+    $this->actingAs(User::factory()->admin()->create());
+
+    $response = $this->get(route('admin.reports', ['from' => '2026-11-10', 'to' => '2026-11-10', 'format' => $format]));
+
+    $response->assertNotFound()->assertHeaderMissing('Content-Disposition');
+})->with(['pdf', 'xlsx']);

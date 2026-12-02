@@ -33,15 +33,16 @@ class ReservationController extends Controller
                 ->with('error', 'Anda masih memiliki satu janji aktif. Selesaikan atau batalkan janji tersebut sebelum membuat janji baru.');
         }
         $date = $data['date'] ?? today()->toDateString();
-        $schedules = DoctorSchedule::patientSessions($date)->get()
-            ->map(fn (DoctorSchedule $schedule) => $schedule->availabilityOn($date))
-            ->where('available', true)->values();
+        $sessions = DoctorSchedule::patientSessions($date)->get()
+            ->map(fn (DoctorSchedule $schedule) => $schedule->availabilityOn($date));
+        $schedules = $sessions->where('available', true)->values();
         $scheduleId = (int) ($data['schedule'] ?? 0);
 
         return Inertia::render('Patient/Booking', [
             'scheduleId' => $schedules->contains('id', $scheduleId) ? $scheduleId : 0,
             'date' => $date,
             'schedules' => $schedules,
+            'sessionsEnded' => $sessions->isNotEmpty() && $sessions->every('unavailable_reason', 'Sesi sudah berakhir'),
             'today' => today()->toDateString(),
             'maxDate' => today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString(),
         ]);
@@ -55,7 +56,7 @@ class ReservationController extends Controller
         $data = $request->validated();
         $reservation = $booking->book($request->user()->patientProfile, $data['schedule_id'], $data['reservation_date'], $data['complaint'], appointmentTime: $data['appointment_time'] ?? null);
 
-        return redirect()->route('reservations.show', $reservation)->with('success', 'Reservasi berhasil. Simpan tiket dan datang sebelum waktu kunjungan.');
+        return redirect()->route('reservations.show', $reservation)->with('success', 'Reservasi berhasil. Tunjukkan tiket kepada petugas saat jam kunjungan.');
     }
 
     public function show(Request $request, Reservation $reservation): Response
@@ -108,7 +109,7 @@ class ReservationController extends Controller
     {
         $this->authorizeOwner($request, $reservation);
 
-        abort_unless($request->user()->role === 'patient', 404);
+        abort_unless($request->user()->role === 'patient' && $reservation->status === 'booked', 404);
 
         return response($qr->svg($reservation->booking_code), 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'private, no-store']);
     }

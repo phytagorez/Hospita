@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { show as viewReservation } from '@/routes/reservations';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
-import { checkIn as checkInRoute, update } from '@/routes/admin/queue';
+import { update } from '@/routes/admin/queue';
 import { walkIn } from '@/routes/admin';
 import { queueLabel, type Reservation, type Schedule } from '@/types/clinic';
 const props = defineProps<{
@@ -13,16 +13,7 @@ const props = defineProps<{
     schedules: Schedule[];
     today: string;
 }>();
-const checkIn = useForm({ booking_code: '' });
 const transition = useForm({ status: '' });
-const arrivals = computed(() =>
-    props.reservations.filter(({ status }) => status === 'booked'),
-);
-const selectedArrival = computed(() =>
-    arrivals.value.find(
-        ({ booking_code }) => booking_code === checkIn.booking_code,
-    ),
-);
 const walk = useForm({
     patient_identifier: '',
     name: '',
@@ -37,7 +28,10 @@ const walk = useForm({
 const registered = ref(true);
 const showWalk = ref(false);
 const scannerMessage = ref('');
+const searchInput = ref<HTMLInputElement>();
 const scanning = ref(false);
+const startingCamera = ref(false);
+let isMounted = true;
 const video = ref<HTMLVideoElement | null>(null);
 let stream: MediaStream | null = null;
 let frame: number | null = null;
@@ -85,6 +79,7 @@ function stopScan() {
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
 }
 async function scan() {
     scannerMessage.value = '';
@@ -99,14 +94,21 @@ async function scan() {
     ).BarcodeDetector;
     if (!Detector) {
         scannerMessage.value =
-            'Browser ini belum mendukung pemindai kamera. Pilih pasien dari daftar kedatangan.';
+            'Browser ini belum mendukung pemindai kamera. Cari pasien di tabel untuk check-in.';
         return;
     }
+    startingCamera.value = true;
     try {
-        stream = await navigator.mediaDevices.getUserMedia({
+        const camera = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: 'environment' },
         });
+        if (!isMounted) {
+            camera.getTracks().forEach((track) => track.stop());
+            return;
+        }
+        stream = camera;
         scanning.value = true;
+        await nextTick();
         const detector = new Detector({ formats: ['qr_code'] });
         if (video.value) {
             video.value.srcObject = stream;
@@ -116,17 +118,24 @@ async function scan() {
             if (!scanning.value || !video.value) return;
             try {
                 const codes = await detector.detect(video.value);
+                if (!scanning.value) return;
                 if (codes[0]) {
-                    const match = arrivals.value.find(
-                        ({ booking_code }) =>
-                            booking_code ===
-                            codes[0]?.rawValue.trim().toUpperCase(),
-                    );
-                    checkIn.booking_code = match?.booking_code ?? '';
+                    const code = codes[0].rawValue.trim().toUpperCase();
                     stopScan();
-                    scannerMessage.value = match
-                        ? 'Pasien ditemukan. Cocokkan identitas sebelum check-in.'
-                        : 'Kode tidak cocok dengan reservasi yang menunggu check-in pada daftar ini.';
+                    const reservation = props.reservations.find(
+                        ({ booking_code }) => booking_code === code,
+                    );
+                    if (!reservation || reservation.status !== 'booked') {
+                        scannerMessage.value =
+                            'QR tidak cocok dengan reservasi hari ini yang menunggu check-in.';
+                        return;
+                    }
+                    state.value = '';
+                    search.value = code;
+                    scannerMessage.value =
+                        reservation.action_block ||
+                        'Tiket ditemukan. Cocokkan nama pasien, lalu tekan Check-in pada baris antrean.';
+                    searchInput.value?.focus();
                     return;
                 }
                 frame = requestAnimationFrame(() => {
@@ -135,7 +144,7 @@ async function scan() {
             } catch {
                 stopScan();
                 scannerMessage.value =
-                    'Pemindaian gagal. Pilih pasien dari daftar kedatangan.';
+                    'Pemindaian gagal. Cari pasien di tabel untuk check-in.';
             }
         }
         frame = requestAnimationFrame(() => {
@@ -144,12 +153,19 @@ async function scan() {
     } catch {
         stopScan();
         scannerMessage.value =
-            'Kamera tidak tersedia. Pilih pasien dari daftar kedatangan.';
+            'Kamera tidak tersedia. Cari pasien di tabel untuk check-in.';
+    } finally {
+        startingCamera.value = false;
     }
 }
 function changeStatus(id: number, status: string) {
     transition.status = status;
-    transition.patch(update(id).url, { preserveScroll: true });
+    transition.patch(update(id).url, {
+        preserveScroll: true,
+        onSuccess: () => {
+            scannerMessage.value = '';
+        },
+    });
 }
 function submitWalk() {
     walk.transform((data) =>
@@ -177,7 +193,10 @@ function submitWalk() {
         },
     });
 }
-onBeforeUnmount(stopScan);
+onBeforeUnmount(() => {
+    isMounted = false;
+    stopScan();
+});
 usePoll(10000, { only: ['reservations', 'schedules'] });
 </script>
 <template>
@@ -211,88 +230,100 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 </div>
             </article>
         </div>
-        <div
-            class="mb-5 grid gap-4 @min-[47rem]/content:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]"
-        >
-            <form
-                class="card flex flex-col gap-3"
-                @submit.prevent="
-                    checkIn.post(checkInRoute().url, {
-                        preserveScroll: true,
-                        onSuccess: () => checkIn.reset(),
-                    })
-                "
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-bold">Daftar antrean hari ini</h2>
+                <p class="mt-1 text-xs text-slate-500">
+                    {{ visibleReservations.length }} dari
+                    {{ reservations.length }} antrean
+                </p>
+            </div>
+            <div
+                class="flex w-full flex-[1_1_26rem] flex-wrap items-center justify-end gap-2"
             >
-                <h2 class="text-base font-semibold">Verifikasi kedatangan</h2>
-                <div class="flex flex-wrap items-end gap-2.5">
-                    <label class="field flex-[1_1_12rem]"
-                        >Pasien yang belum check-in<select
-                            v-model="checkIn.booking_code"
-                            required
-                        >
-                            <option value="" disabled>
-                                {{
-                                    arrivals.length
-                                        ? 'Pilih pasien'
-                                        : 'Tidak ada kedatangan baru'
-                                }}
-                            </option>
-                            <option
-                                v-for="item in arrivals"
-                                :key="item.id"
-                                :value="item.booking_code"
-                            >
-                                {{ item.patient.user.name }} ·
-                                {{ item.booking_code }}
-                            </option>
-                        </select></label
-                    ><button
-                        class="btn"
-                        :disabled="checkIn.processing || !selectedArrival"
-                    >
-                        Verifikasi check-in</button
-                    ><button
-                        class="btn-secondary"
-                        type="button"
-                        @click="scanning ? stopScan() : scan()"
-                    >
-                        {{ scanning ? 'Tutup kamera' : 'Scan kamera' }}
-                    </button>
+                <div class="relative flex-[1_1_12rem]">
+                    <ClinicIcon
+                        name="search"
+                        :size="17"
+                        class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500"
+                    />
+                    <input
+                        ref="searchInput"
+                        v-model="search"
+                        type="search"
+                        aria-label="Cari pasien, kode booking, dokter, atau poli"
+                        placeholder="Cari pasien atau kode booking"
+                        class="w-full !pl-9"
+                    />
                 </div>
-                <video
-                    v-show="scanning"
-                    ref="video"
-                    muted
-                    playsinline
-                    class="mt-4 max-h-56 w-full rounded-xl bg-black"
-                ></video>
-                <p
-                    v-if="scannerMessage"
-                    role="status"
-                    class="mt-3 text-xs leading-6 text-slate-500"
+                <select
+                    v-model="state"
+                    class="flex-[1_1_8rem]"
+                    aria-label="Filter status antrean"
                 >
-                    {{ scannerMessage }}
-                </p>
-                <p
-                    class="mt-auto text-xs leading-5 text-slate-500 dark:text-slate-400"
-                >
-                    Cocokkan identitas pada tiket pasien sebelum melakukan
-                    check-in.
-                </p>
-            </form>
-            <div class="card flex flex-col gap-3">
-                <h2 class="text-base font-semibold">Pendaftaran walk-in</h2>
-                <p class="text-sm leading-5 text-slate-600 dark:text-slate-400">
-                    Daftarkan pasien yang datang langsung ke klinik.
-                </p>
+                    <option value="">Semua status</option>
+                    <option value="booked">Dipesan</option>
+                    <option value="waiting">Menunggu</option>
+                    <option value="examining">Diperiksa</option>
+                    <option value="skipped">Dilewati</option>
+                    <option value="completed">Selesai</option>
+                    <option value="cancelled">Dibatalkan</option>
+                </select>
                 <button
-                    class="btn-secondary mt-auto self-start"
+                    type="button"
+                    class="btn-secondary !size-10 !p-0"
+                    :disabled="startingCamera"
+                    :aria-expanded="scanning"
+                    :aria-label="
+                        scanning ? 'Tutup kamera' : 'Pindai QR dengan kamera'
+                    "
+                    :title="
+                        scanning ? 'Tutup kamera' : 'Pindai QR dengan kamera'
+                    "
+                    @click="scanning ? stopScan() : scan()"
+                >
+                    <ClinicIcon
+                        :name="scanning ? 'close' : 'camera'"
+                        :size="19"
+                    />
+                </button>
+                <button
+                    type="button"
+                    class="btn !size-10 !p-0"
+                    :aria-expanded="showWalk"
+                    :aria-label="
+                        showWalk
+                            ? 'Tutup formulir walk-in'
+                            : 'Tambah pasien walk-in'
+                    "
+                    :title="
+                        showWalk
+                            ? 'Tutup formulir walk-in'
+                            : 'Tambah pasien walk-in'
+                    "
                     @click="showWalk = !showWalk"
                 >
-                    {{ showWalk ? 'Tutup formulir' : 'Tambah pasien walk-in' }}
+                    <ClinicIcon
+                        :name="showWalk ? 'close' : 'plus'"
+                        :size="19"
+                    />
                 </button>
             </div>
         </div>
+        <video
+            v-show="scanning"
+            ref="video"
+            muted
+            playsinline
+            class="mb-4 aspect-video w-64 max-w-full rounded-xl bg-black object-cover"
+        ></video>
+        <p
+            v-if="scannerMessage"
+            role="status"
+            class="mb-4 text-sm text-slate-600 dark:text-slate-300"
+        >
+            {{ scannerMessage }}
+        </p>
         <form
             v-if="showWalk"
             class="card mb-8 flex flex-col gap-5"
@@ -382,35 +413,6 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 Daftarkan & check-in pasien
             </button>
         </form>
-        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <h2 class="text-xl font-bold">Daftar antrean hari ini</h2>
-                <p class="mt-1 text-xs text-slate-500">
-                    {{ visibleReservations.length }} dari
-                    {{ reservations.length }} antrean
-                </p>
-            </div>
-            <div
-                class="clinic-grid w-full max-w-xl flex-[1_1_23rem] gap-2 [--clinic-column-min:10rem]"
-            >
-                <input
-                    v-model="search"
-                    type="search"
-                    aria-label="Cari pasien, kode booking, dokter, atau poli"
-                    placeholder="Cari pasien atau kode booking"
-                    class="min-w-0"
-                />
-                <select v-model="state" aria-label="Filter status antrean">
-                    <option value="">Semua status</option>
-                    <option value="booked">Dipesan</option>
-                    <option value="waiting">Menunggu</option>
-                    <option value="examining">Diperiksa</option>
-                    <option value="skipped">Dilewati</option>
-                    <option value="completed">Selesai</option>
-                    <option value="cancelled">Dibatalkan</option>
-                </select>
-            </div>
-        </div>
         <div
             v-scroll-reveal
             class="table-wrap queue-table"
@@ -424,7 +426,7 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                         <th>Nomor antrean</th>
                         <th>Pasien</th>
                         <th>Sesi dokter</th>
-                        <th>Jenis / status</th>
+                        <th class="!text-center">Jenis / status</th>
                         <th>Aksi antrean</th>
                     </tr>
                 </thead>
@@ -464,7 +466,7 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                                 WIB
                             </p>
                         </td>
-                        <td>
+                        <td class="text-center">
                             <StatusBadge :status="item.status" />
                             <p class="mt-2 text-xs text-slate-400">
                                 {{
@@ -479,7 +481,10 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                                 <button
                                     v-if="item.status === 'booked'"
                                     class="btn-secondary text-xs"
-                                    :disabled="transition.processing"
+                                    :disabled="
+                                        transition.processing ||
+                                        !!item.action_block
+                                    "
                                     @click="changeStatus(item.id, 'waiting')"
                                 >
                                     Check-in</button
@@ -500,7 +505,10 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                                 ><button
                                     v-if="item.status === 'examining'"
                                     class="btn text-xs"
-                                    :disabled="transition.processing"
+                                    :disabled="
+                                        transition.processing ||
+                                        !!item.action_block
+                                    "
                                     @click="changeStatus(item.id, 'completed')"
                                 >
                                     Selesai</button
@@ -513,6 +521,12 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                                     Antrekan kembali
                                 </button>
                             </div>
+                            <p
+                                v-if="item.action_block"
+                                class="mt-2 max-w-52 text-xs text-slate-600 dark:text-slate-300"
+                            >
+                                {{ item.action_block }}
+                            </p>
                         </td>
                     </tr>
                     <tr v-if="!visibleReservations.length">
