@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman buat janji menampilkan pilihan dokter dan jam kunjungan, lalu menerima keluhan pasien.
+// get /buat-janji memuat jadwal. post /reservasi mengirim pilihan ke reservationcontroller.
+// bookingservice memeriksa kuota dan slot sebelum menyimpan reservasi. datepicker dipakai untuk memilih tanggal.
+
 import { computed, onMounted, ref, watch } from 'vue';
 import { router, useForm, usePoll } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';

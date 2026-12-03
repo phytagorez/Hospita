@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman kasir administrasi menampilkan kunjungan selesai, status pembayaran, dan pendapatan harian.
+// get /admin/kasir memuat daftar berdasarkan tanggal. post /admin/kasir/{reservation} mencatat pelunasan.
+// billingcontroller membaca reservasi dan menyimpan transaksi. tautan nota membuka halaman receipt.
+
 import { ref, computed } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';

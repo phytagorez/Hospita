@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman nota menampilkan biaya, metode pembayaran, dan rincian kunjungan yang sudah dibayar.
+// get /reservasi/{reservation}/nota ditangani oleh billingcontroller, yang memeriksa akses ke reservasi.
+// rincian pembayaran dibaca dari transaksi yang terhubung dengan reservasi.
+
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { money, dateLabel, type Reservation } from '@/types/clinic';
 defineProps<{ reservation: Reservation }>();

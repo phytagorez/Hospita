@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// komponen ini memilih ikon berdasarkan nama poli pada beranda, master data, dashboard, dan kartu jadwal.
+
 import { computed } from 'vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 

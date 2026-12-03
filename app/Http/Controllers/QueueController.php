@@ -14,6 +14,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * menyiapkan admin/queue dan menerima permintaan check-in, perubahan status, serta pendaftaran walk-in.
+ * daftar dibaca dari reservasi dan jadwal. queueservice menangani perubahan dan aturan antrean.
+ */
 class QueueController extends Controller
 {
     public function __construct(private QueueService $queue) {}

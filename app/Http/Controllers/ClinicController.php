@@ -11,6 +11,10 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * menyiapkan halaman public/welcome, shared/schedules, dan shared/dashboard.
+ * beranda membaca poliklinik. jadwal memakai doctorschedule, sedangkan dashboard merangkum reservasi dan antrean.
+ */
 class ClinicController extends Controller
 {
     public function index(): Response

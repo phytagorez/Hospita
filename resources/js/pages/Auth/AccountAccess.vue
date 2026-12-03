@@ -1,6 +1,11 @@
 <script setup lang="ts">
+// halaman ini dipakai untuk daftar akun, konfirmasi email, dan pemulihan kata sandi.
+// accountaccesscontroller membuka formulir melalui /daftar, /daftar/konfirmasi, /lupa-kata-sandi, atau /atur-ulang-kata-sandi.
+// formulir mengirim post ke alamat yang diberikan controller. passwordinput dipakai pada formulir yang meminta kata sandi.
+
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import PasswordInput from '@/components/PasswordInput.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { login } from '@/routes';
 import { request as forgot } from '@/routes/password';
@@ -89,29 +94,33 @@ function submit() {
                 />
             </label>
             <template v-if="settingPassword">
-                <label class="field">
-                    {{ mode === 'reset' ? 'Kata sandi baru' : 'Kata sandi' }}
-                    <input
+                <div class="field">
+                    <label for="password">
+                        {{ mode === 'reset' ? 'Kata sandi baru' : 'Kata sandi' }}
+                    </label>
+                    <PasswordInput
+                        id="password"
                         v-model="form.password"
-                        type="password"
                         autocomplete="new-password"
                         minlength="12"
+                        aria-describedby="password-hint"
                         required
                     />
-                    <span class="font-normal"
-                        >Gunakan minimal 12 karakter.</span
-                    >
-                </label>
-                <label class="field">
-                    Konfirmasi kata sandi
-                    <input
+                    <span id="password-hint" class="font-normal">
+                        Gunakan minimal 12 karakter.
+                    </span>
+                </div>
+                <div class="field">
+                    <label for="password-confirmation">Konfirmasi kata sandi</label>
+                    <PasswordInput
+                        id="password-confirmation"
                         v-model="form.password_confirmation"
-                        type="password"
+                        field-name="konfirmasi kata sandi"
                         autocomplete="new-password"
                         minlength="12"
                         required
                     />
-                </label>
+                </div>
             </template>
             <button class="btn" :disabled="form.processing">
                 {{

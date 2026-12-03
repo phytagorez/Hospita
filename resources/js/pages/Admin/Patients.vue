@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman data pasien menampilkan daftar, pencarian, dan tautan ke detail pasien.
+// get /admin/pasien mengirim kata pencarian ke patientcontroller, lalu hasilnya dibaca dari model patientprofile.
+// paginationlinks mempertahankan akses ke halaman hasil lainnya.
+
 import { Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// bagian dashboard admin ini menampilkan ringkasan kunjungan, jadwal hari ini, dan nomor antrean yang sedang dipanggil.
+// halaman dashboard memberikan data dari cliniccontroller melalui get /dashboard.
+
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';

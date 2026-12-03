@@ -1,6 +1,10 @@
 <script setup lang="ts">
+// halaman masuk menampilkan formulir email, kata sandi, ingat saya, dan pilihan google jika tersedia.
+// get dan post /login ditangani oleh authcontroller. get /auth/google memulai proses masuk melalui googleauthcontroller.
+// passwordinput menangani tampilan kata sandi, sedangkan autentikasi akun dan sesi ditangani di server.
+
 import { Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import PasswordInput from '@/components/PasswordInput.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { store } from '@/routes/login';
 import { redirect } from '@/routes/google';
@@ -8,7 +12,6 @@ import { create as register } from '@/routes/registration';
 import { request as forgot } from '@/routes/password';
 defineProps<{ googleEnabled: boolean }>();
 const form = useForm({ email: '', password: '', remember: false });
-const showPassword = ref(false);
 </script>
 <template>
     <ClinicLayout title="Masuk">
@@ -55,43 +58,12 @@ const showPassword = ref(false);
                             >Lupa kata sandi?</Link
                         >
                     </div>
-                    <div class="relative">
-                        <input
-                            id="password"
-                            v-model="form.password"
-                            :type="showPassword ? 'text' : 'password'"
-                            class="pr-14"
-                            autocomplete="current-password"
-                            required
-                        />
-                        <button
-                            type="button"
-                            class="absolute inset-y-0 right-1 flex w-12 items-center justify-center rounded-lg text-slate-500 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:text-blue-300"
-                            :aria-label="
-                                showPassword
-                                    ? 'Sembunyikan kata sandi'
-                                    : 'Tampilkan kata sandi'
-                            "
-                            :aria-pressed="showPassword"
-                            aria-controls="password"
-                            @click="showPassword = !showPassword"
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                aria-hidden="true"
-                                class="size-5"
-                            >
-                                <path
-                                    d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"
-                                />
-                                <circle cx="12" cy="12" r="3" />
-                                <path v-if="showPassword" d="m3 3 18 18" />
-                            </svg>
-                        </button>
-                    </div>
+                    <PasswordInput
+                        id="password"
+                        v-model="form.password"
+                        autocomplete="current-password"
+                        required
+                    />
                 </div>
                 <label class="flex items-center gap-2 text-sm text-slate-500"
                     ><input

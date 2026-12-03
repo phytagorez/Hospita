@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman jadwal dokter menampilkan sesi praktik dan sisa kuota menurut tanggal dan poliklinik.
+// get /jadwal mengirim filter ke cliniccontroller, yang menyiapkan jadwal melalui model doctorschedule.
+// datepicker mengatur pilihan tanggal dan schedulecards menampilkan hasil yang diterima dari server.
+
 import { reactive, ref, watch } from 'vue';
 import { Link, router, usePoll } from '@inertiajs/vue3';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * menyimpan nama poli, lokasi ruang, tarif administrasi, dan status aktif. satu poli dapat memiliki beberapa dokter.
+ *
  * @property int $id
  * @property string $name
  * @property string $code

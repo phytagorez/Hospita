@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// komponen ini dipakai pada halaman jadwal, buat janji, kasir, dan laporan untuk memilih tanggal.
+// tanggal yang dipilih dikirim ke halaman pemanggil. halaman tersebut menentukan apakah filter diteruskan ke server.
+
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 

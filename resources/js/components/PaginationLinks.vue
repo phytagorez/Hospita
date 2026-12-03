@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// komponen ini menampilkan navigasi halaman pada daftar pasien, detail pasien, riwayat, dan laporan.
+// tautannya memakai alamat yang sudah disediakan oleh hasil paginasi laravel.
+
 import { Link } from '@inertiajs/vue3';
 import type { PaginationLink } from '@/types/clinic';
 

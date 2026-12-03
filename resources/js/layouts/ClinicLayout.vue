@@ -1,7 +1,10 @@
 <script setup lang="ts">
+// layout ini menyediakan navigasi, kerangka halaman publik, dan menu sesuai peran pengguna.
+// tombol keluar meminta konfirmasi sebelum post /logout dikirim ke authcontroller.
+
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { showError, showSuccess } from '@/lib/alerts';
+import { confirmAction, showError, showSuccess } from '@/lib/alerts';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 import { dashboard, home, login, logout, policies, schedules } from '@/routes';
 import { profile, history } from '@/routes/patient';
@@ -63,6 +66,28 @@ function closeDrawer() {
         sidebar.value.close();
     }
     drawerOpen.value = false;
+}
+
+function syncDrawerState() {
+    drawerOpen.value =
+        sidebar.value instanceof HTMLDialogElement && sidebar.value.open;
+}
+
+async function confirmLogout() {
+    const wasDrawerOpen = drawerOpen.value;
+    closeDrawer();
+
+    const confirmed = await confirmAction(
+        'Apakah Anda yakin ingin keluar?',
+        'Anda perlu masuk kembali untuk mengakses akun.',
+        'Ya, keluar',
+    );
+
+    if (confirmed) {
+        router.post(logout().url);
+    } else if (wasDrawerOpen) {
+        openDrawer();
+    }
 }
 
 function isOutsideDrawer(event: PointerEvent, dialog: HTMLDialogElement) {
@@ -191,7 +216,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                     : 'clinic-drawer m-0 h-dvh max-h-none w-60 max-w-[calc(100vw-2rem)] backdrop:bg-slate-950/40 open:flex lg:hidden',
                 'fixed inset-y-0 left-0 z-40 flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 pb-4 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 print:hidden',
             ]"
-            @close="drawerOpen = false"
+            @close="syncDrawerState"
             @pointerdown="trackDrawerPress"
             @pointerup="closeDrawerOnBackdrop"
         >
@@ -280,7 +305,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                     class="flex h-11 w-full items-center gap-3 rounded-lg bg-rose-50 px-3 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-rose-600 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-950"
                     :class="{ 'lg:justify-center lg:px-0': compact }"
                     :title="compact ? 'Keluar dari akun' : undefined"
-                    @click="router.post(logout().url)"
+                    @click="confirmLogout"
                 >
                     <ClinicIcon name="logout" :size="18" class="shrink-0" />
                     <span :class="{ 'lg:sr-only': compact }"

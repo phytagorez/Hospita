@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman kebijakan menampilkan informasi penggunaan layanan dan privasi.
+// get /kebijakan langsung membuka halaman ini melalui inertia di routes/web.php.
+// cliniclayout menyediakan kerangka halaman publik.
+
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 
 const sections = [

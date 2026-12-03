@@ -12,6 +12,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * membuka halaman auth/login serta menangani post /login dan post /logout.
+ * model user dipakai untuk memeriksa akun. controller mengatur sesi masuk dan keluar.
+ */
 class AuthController extends Controller
 {
     private const MAX_FAILED_ATTEMPTS = 3;

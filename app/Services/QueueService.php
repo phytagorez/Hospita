@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * menangani pendaftaran walk-in dan perubahan status pada halaman meja antrean.
+ * aturan tanggal, jam, dan transisi status diperiksa sebelum model reservation diperbarui.
+ */
 class QueueService
 {
     public function __construct(private BookingService $booking) {}

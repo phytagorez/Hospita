@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// komponen ini menampilkan dokter, jam praktik, dan ketersediaan dari halaman jadwal.
+// tombol buat janji membuka get /buat-janji dengan tanggal dan id jadwal. reservationcontroller menyiapkan formulir pemesanan.
+
 import { Link, usePage } from '@inertiajs/vue3';
 import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { create } from '@/routes/reservations';

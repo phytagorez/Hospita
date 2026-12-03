@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
+ * menyimpan janji dan status kunjungan. model ini menghubungkan pasien, jadwal dokter, dan transaksi pembayaran.
+ *
  * @property int $id
  * @property int $patient_id
  * @property int $schedule_id
@@ -66,7 +68,7 @@ class Reservation extends Model
 
     public function examinationFinishesAt(): CarbonInterface
     {
-        // The examination transition is the last write to a reservation while it is examining.
+        // waktu mulai pemeriksaan dicatat saat status reservasi berubah menjadi diperiksa.
         return $this->updated_at->copy()->addMinutes(DoctorSchedule::APPOINTMENT_MINUTES);
     }
 

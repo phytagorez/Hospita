@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman catatan reservasi menampilkan identitas pasien, jadwal, keluhan, dan status kunjungan untuk admin.
+// get /reservasi/{reservation} ditangani oleh reservationcontroller, yang memeriksa akses dan memuat reservasi.
+// statusbadge menerjemahkan status reservasi menjadi label yang tampil di halaman.
+
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { dateLabel, queueLabel } from '@/types/clinic';

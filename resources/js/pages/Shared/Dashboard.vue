@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman dashboard menampilkan ringkasan kunjungan untuk admin dan reservasi aktif untuk pasien.
+// get /dashboard ditangani oleh cliniccontroller, yang menyiapkan data reservasi dan antrean sesuai peran pengguna.
+// admindashboard menampilkan ringkasan admin, sedangkan reservationtable menampilkan daftar kunjungan.
+
 import { Link, usePoll } from '@inertiajs/vue3';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';

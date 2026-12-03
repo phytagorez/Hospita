@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * menyimpan data dokter dan relasinya dengan poli serta jadwal praktik.
+ *
  * @property int $id
  * @property int $polyclinic_id
  * @property string $name

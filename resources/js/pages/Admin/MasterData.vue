@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// halaman master data mengelola poliklinik dan dokter, termasuk status aktif dan tarif administrasi poli.
+// get /admin/master memuat daftar. post, put, dan delete pada /admin/master mengubah data sesuai jenisnya.
+// masterdatacontroller memakai model polyclinic dan doctor. ikon poli dirender oleh polyclinicicon.
+
 import { ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';

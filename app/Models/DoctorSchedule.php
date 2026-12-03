@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * menyimpan hari praktik, jam, kuota, dan tanggal penutupan. jadwal pasien memakai data ini untuk menghitung slot tersedia.
+ *
  * @property int $id
  * @property int $doctor_id
  * @property int $day_of_week

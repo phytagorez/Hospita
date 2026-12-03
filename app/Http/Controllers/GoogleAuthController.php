@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * menangani /auth/google dan callback untuk masuk melalui google.
+ * identitas yang lolos pemeriksaan dihubungkan ke model user sebelum sesi dibuat.
+ */
 class GoogleAuthController extends Controller
 {
     public function redirect(Request $request): RedirectResponse
