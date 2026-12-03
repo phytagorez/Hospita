@@ -133,9 +133,9 @@ function submit() {
         title="Buat janji"
         description="Pilih tanggal, dokter, dan jam kunjungan."
     >
-        <form class="space-y-4" @submit.prevent="submit">
+        <form class="space-y-5" @submit.prevent="submit">
             <section
-                class="card grid items-start gap-5 @min-[48rem]/content:grid-cols-[minmax(16rem,0.85fr)_minmax(0,1.15fr)]"
+                class="card grid items-start gap-6 @min-[48rem]/content:grid-cols-[minmax(16rem,0.85fr)_minmax(0,1.15fr)]"
             >
                 <DatePicker
                     :model-value="form.reservation_date"
@@ -164,7 +164,7 @@ function submit() {
                             </option>
                         </select>
                     </label>
-                    <fieldset class="min-w-0">
+                    <fieldset class="min-w-0" :aria-busy="loading">
                         <legend class="mb-2 text-sm font-semibold">
                             Jam kunjungan (WIB)
                         </legend>
@@ -195,17 +195,17 @@ function submit() {
                             v-else-if="!slots.length"
                             class="text-sm text-slate-600 dark:text-slate-300"
                         >
-                            Jam dokter ini habis. Pilih dokter atau tanggal
-                            lain.
+                            Semua jam dokter ini sudah terisi. Pilih dokter atau
+                            tanggal lain.
                         </p>
                         <div
                             v-else
-                            class="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(4.6rem,1fr))] gap-2 overflow-y-auto p-1"
+                            class="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2 overflow-y-auto p-1"
                         >
                             <label
                                 v-for="slot in slots"
                                 :key="slot.key"
-                                class="grid min-h-10 cursor-pointer place-items-center rounded-lg border border-blue-200 text-sm font-semibold text-blue-800 has-[:checked]:border-blue-700 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-600 dark:border-blue-900 dark:text-blue-200"
+                                class="grid min-h-11 cursor-pointer place-items-center rounded-lg border border-slate-200 text-sm font-medium text-slate-800 tabular-nums transition-colors hover:border-slate-400 has-[:checked]:border-blue-700 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-600 dark:border-slate-700 dark:text-slate-100"
                             >
                                 <input
                                     type="radio"
@@ -224,11 +224,14 @@ function submit() {
                 </div>
             </section>
             <section v-if="selected" class="card flex flex-col gap-4">
-                <div class="flex flex-wrap items-start justify-between gap-3">
+                <h2 class="text-base font-semibold">Ringkasan kunjungan</h2>
+                <div
+                    class="flex flex-wrap items-start justify-between gap-4 rounded-lg bg-slate-50 p-4 dark:bg-slate-800/60"
+                >
                     <div>
-                        <h2 class="text-sm font-semibold">
+                        <p class="text-sm font-semibold">
                             {{ selected.session.doctor.name }}
-                        </h2>
+                        </p>
                         <p
                             class="mt-1 text-sm text-slate-600 dark:text-slate-300"
                         >
@@ -239,14 +242,17 @@ function submit() {
                             }}
                         </p>
                     </div>
-                    <p class="text-sm">
-                        Administrasi
-                        <strong>{{
-                            money(
-                                selected.session.doctor.polyclinic
-                                    .base_admin_fee,
-                            )
-                        }}</strong>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">
+                        Biaya administrasi
+                        <strong
+                            class="mt-1 block text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100"
+                            >{{
+                                money(
+                                    selected.session.doctor.polyclinic
+                                        .base_admin_fee,
+                                )
+                            }}</strong
+                        >
                     </p>
                 </div>
                 <label class="field">

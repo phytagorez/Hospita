@@ -169,7 +169,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
 
 <template>
     <div
-        class="clinic-shell min-h-screen bg-[#f3f6fb] text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+        class="clinic-shell min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100"
     >
         <Head :title="title" />
         <a
@@ -212,7 +212,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                         height="192"
                     />
                     <span
-                        class="text-xl font-extrabold tracking-tight text-slate-950 dark:text-white"
+                        class="text-xl font-semibold tracking-tight text-slate-950 dark:text-white"
                         :class="{ 'lg:sr-only': compact }"
                     >
                         Hospia

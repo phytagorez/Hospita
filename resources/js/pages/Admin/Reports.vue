@@ -105,7 +105,7 @@ const filters = reactive({ ...props.filters });
             class="mb-8 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
         >
             <article v-for="item in summary" :key="item.name" class="card">
-                <p class="section-kicker">POLI {{ item.name.toUpperCase() }}</p>
+                <p class="section-kicker">Poli {{ item.name }}</p>
                 <p class="mt-4 text-3xl font-semibold">
                     {{ item.visits }}
                     <span class="text-xs font-normal text-slate-400"

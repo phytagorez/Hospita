@@ -59,13 +59,11 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
             class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
         >
             <div>
-                <h2 class="font-semibold">
-                    Anda masih memiliki satu janji aktif
-                </h2>
+                <h2 class="font-semibold">Anda punya janji aktif</h2>
                 <p class="mt-1 text-sm">
                     Selesaikan atau batalkan janji
-                    {{ activeReservation.booking_code }} sebelum membuat janji
-                    baru. Anda tetap dapat melihat ketersediaan jadwal.
+                    {{ activeReservation.booking_code }} untuk membuat janji
+                    baru.
                 </p>
             </div>
             <Link
@@ -101,7 +99,10 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
                 </select></label
             >
         </section>
-        <p class="mb-5 text-xs text-slate-500">
+        <p
+            v-if="!loading"
+            class="mb-4 text-sm text-slate-600 dark:text-slate-400"
+        >
             {{ schedules.length }} sesi ditemukan
         </p>
         <p v-if="loading" role="status" class="card text-sm text-slate-500">
@@ -111,7 +112,7 @@ usePoll(15000, { only: ['schedules', 'activeReservation'] });
             v-else
             :schedules="schedules"
             :date="props.filters.date"
-            :active-reservation-id="activeReservation?.id ?? null"
+            :has-active-reservation="Boolean(activeReservation)"
         />
     </ClinicLayout>
 </template>

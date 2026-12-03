@@ -95,7 +95,7 @@ class AccountAccessController extends Controller
                 'password' => $credentials['password'],
                 'role' => 'patient',
             ]);
-            $user->email_verified_at = now();
+            $user->setAttribute('email_verified_at', now());
             $user->save();
         } catch (UniqueConstraintViolationException) {
             return redirect()->route('login')->with('error', 'Email ini sudah terdaftar. Masuk atau atur ulang kata sandi.');

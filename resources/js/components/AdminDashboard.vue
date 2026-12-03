@@ -36,30 +36,20 @@ const cards = computed(() => [
     {
         label: 'Kunjungan hari ini',
         value: props.stats.total,
-        detail: 'Seluruh reservasi hari ini',
-        icon: 'users',
-        color: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
     },
     {
         label: 'Sedang dilayani',
         value: props.stats.waiting,
         detail: 'Menunggu & dalam pemeriksaan',
-        icon: 'clock',
-        color: 'bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-300',
     },
     {
         label: 'Kunjungan selesai',
         value: props.stats.completed,
-        detail: 'Pemeriksaan telah selesai',
-        icon: 'check',
-        color: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
     },
     {
         label: 'Pasien walk-in',
         value: props.stats.walk_in,
         detail: 'Pendaftaran langsung di klinik',
-        icon: 'ticket',
-        color: 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
     },
 ]);
 const distribution = computed(() => [
@@ -102,40 +92,30 @@ const isClosed = (schedule: Schedule) =>
     <div
         class="mb-6 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
     >
-        <article
+        <dl
             v-for="card in cards"
             :key="card.label"
-            class="card flex flex-col !p-5"
+            class="card flex flex-col gap-2"
         >
-            <div class="flex items-center gap-4">
-                <span
-                    :class="[
-                        'grid size-12 shrink-0 place-items-center rounded-2xl',
-                        card.color,
-                    ]"
-                    ><ClinicIcon :name="card.icon" :size="23"
-                /></span>
-                <div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        {{ card.label }}
-                    </p>
-                    <p class="mt-1 text-3xl font-semibold tracking-tight">
-                        {{ card.value.toLocaleString('id-ID') }}
-                    </p>
-                </div>
-            </div>
-            <p
-                class="mt-3 border-t border-slate-100 pt-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
+            <dt class="text-sm font-medium text-slate-600 dark:text-slate-300">
+                {{ card.label }}
+            </dt>
+            <dd class="text-3xl font-semibold tracking-tight tabular-nums">
+                {{ card.value.toLocaleString('id-ID') }}
+            </dd>
+            <dd
+                v-if="card.detail"
+                class="text-xs text-slate-600 dark:text-slate-400"
             >
                 {{ card.detail }}
-            </p>
-        </article>
+            </dd>
+        </dl>
     </div>
 
     <section v-scroll-reveal class="mb-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-semibold">Detail reservasi aktif</h2>
-            <span class="text-[10px] text-slate-400"
+            <span class="text-xs text-slate-600 dark:text-slate-400"
                 >Maksimal 20 reservasi terdekat</span
             >
         </div>
@@ -144,15 +124,14 @@ const isClosed = (schedule: Schedule) =>
 
     <div
         v-scroll-reveal
-        class="mb-5 grid gap-4 @min-[43rem]/content:grid-cols-2"
+        class="mb-5 grid gap-4 @min-[43rem]/content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
     >
         <section class="card flex flex-col" aria-labelledby="overview-title">
             <div class="flex items-center justify-between">
                 <h2 id="overview-title" class="text-sm font-semibold">
                     Status kunjungan
                 </h2>
-                <span
-                    class="rounded-md bg-slate-50 px-2 py-1 text-[9px] text-slate-400 dark:bg-slate-800"
+                <span class="text-xs text-slate-600 dark:text-slate-400"
                     >Hari ini</span
                 >
             </div>
@@ -160,7 +139,7 @@ const isClosed = (schedule: Schedule) =>
                 <li v-for="item in distribution" :key="item.label">
                     <div class="mb-1.5 flex justify-between gap-3 text-xs">
                         <span>{{ item.label }}</span>
-                        <strong>{{ item.count }}</strong>
+                        <strong class="tabular-nums">{{ item.count }}</strong>
                     </div>
                     <div
                         aria-hidden="true"
@@ -192,21 +171,23 @@ const isClosed = (schedule: Schedule) =>
                     <h2 id="chart-title" class="text-sm font-semibold">
                         Aktivitas kunjungan
                     </h2>
-                    <p class="mt-1 text-[10px] text-slate-400">
+                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
                         7 hari terakhir, termasuk hari ini
                     </p>
                 </div>
                 <Link
                     :href="reports()"
-                    class="text-[11px] font-medium text-blue-700 dark:text-blue-300"
+                    class="text-xs font-medium text-blue-700 hover:underline dark:text-blue-300"
                     >Laporan</Link
                 >
             </div>
             <div class="mt-4 flex items-baseline gap-2">
-                <strong class="text-3xl font-semibold tracking-tight">{{
-                    weekTotal
-                }}</strong
-                ><span class="text-xs text-slate-400">total kunjungan</span>
+                <strong
+                    class="text-3xl font-semibold tracking-tight tabular-nums"
+                    >{{ weekTotal.toLocaleString('id-ID') }}</strong
+                ><span class="text-xs text-slate-600 dark:text-slate-400"
+                    >total kunjungan</span
+                >
             </div>
             <svg
                 viewBox="0 0 420 180"
@@ -240,7 +221,7 @@ const isClosed = (schedule: Schedule) =>
                         :class="
                             i === week.length - 1
                                 ? 'text-blue-700 dark:text-blue-400'
-                                : 'text-sky-400 dark:text-sky-600'
+                                : 'text-slate-300 dark:text-slate-600'
                         "
                     >
                         <title>{{ day.date }}: {{ day.count }} kunjungan</title>
@@ -249,9 +230,9 @@ const isClosed = (schedule: Schedule) =>
                         :x="30 + i * 60"
                         :y="131 - (day.count / chartMax) * 110"
                         text-anchor="middle"
-                        font-size="10"
+                        font-size="12"
                         fill="currentColor"
-                        class="text-slate-400"
+                        class="text-slate-600 dark:text-slate-300"
                     >
                         {{ day.count }}
                     </text>
@@ -259,9 +240,9 @@ const isClosed = (schedule: Schedule) =>
                         :x="30 + i * 60"
                         y="173"
                         text-anchor="middle"
-                        font-size="10"
+                        font-size="12"
                         fill="currentColor"
-                        class="text-slate-400"
+                        class="text-slate-600 dark:text-slate-300"
                     >
                         {{ day.date }}
                     </text>

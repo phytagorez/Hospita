@@ -2,7 +2,7 @@
 import { useForm } from '@inertiajs/vue3';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { update } from '@/routes/patient';
-import type { Patient } from '@/types/clinic';
+import { dateLabel, type Patient } from '@/types/clinic';
 const props = defineProps<{ profile: Patient | null }>();
 const form = useForm({
     nik: '',
@@ -40,45 +40,58 @@ function submit() {
         <div
             class="grid gap-4 @min-[49rem]/content:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]"
         >
-            <aside
-                class="rounded-xl border border-blue-200 bg-blue-50 p-5 text-blue-950 sm:p-6 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-50"
-            >
-                <span
-                    class="text-xs tracking-[0.1em] text-blue-800 dark:text-blue-200"
-                    >KARTU PASIEN DIGITAL</span
-                >
-                <h2 class="mt-4 text-xl font-semibold">
+            <aside class="card self-start">
+                <p class="section-kicker">Kartu pasien</p>
+                <h2 class="mt-2 text-xl font-semibold break-words">
                     {{ $page.props.auth.user?.name }}
                 </h2>
-                <p class="mt-3 text-xs text-blue-800 dark:text-blue-200">
+                <p
+                    class="mt-1 text-sm break-words text-slate-600 dark:text-slate-400"
+                >
                     {{ $page.props.auth.user?.email }}
                 </p>
-                <div
-                    class="mt-5 border-t border-blue-200 pt-4 dark:border-blue-800"
+                <dl
+                    class="mt-5 space-y-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-800"
                 >
-                    <span
-                        class="text-[10px] tracking-wider text-blue-800 dark:text-blue-200"
-                        >NOMOR REKAM MEDIS</span
-                    >
-                    <p class="mt-2 font-mono text-sm break-all">
-                        {{
-                            profile?.no_rm ||
-                            'Diterbitkan setelah profil lengkap'
-                        }}
-                    </p>
-                </div>
-                <p
-                    v-if="profile"
-                    class="mt-5 text-xs leading-6 text-blue-800 dark:text-blue-200"
-                >
-                    NIK: {{ profile.nik }}<br />Tanggal lahir:
-                    {{ profile.birth_date }}<br />Golongan darah:
-                    {{
-                        profile.blood_type === 'unknown'
-                            ? 'Belum diketahui'
-                            : profile.blood_type || 'Belum diketahui'
-                    }}
-                </p>
+                    <div>
+                        <dt class="section-kicker">Nomor rekam medis</dt>
+                        <dd
+                            v-if="profile?.no_rm"
+                            class="mt-1 font-mono font-semibold break-all text-blue-800 dark:text-blue-300"
+                        >
+                            {{ profile.no_rm }}
+                        </dd>
+                        <dd
+                            v-else
+                            class="mt-1 text-slate-600 dark:text-slate-400"
+                        >
+                            Diterbitkan setelah profil lengkap
+                        </dd>
+                    </div>
+                    <template v-if="profile">
+                        <div>
+                            <dt class="section-kicker">NIK</dt>
+                            <dd class="mt-1 tabular-nums">{{ profile.nik }}</dd>
+                        </div>
+                        <div>
+                            <dt class="section-kicker">Tanggal lahir</dt>
+                            <dd class="mt-1">
+                                {{ dateLabel(profile.birth_date) }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="section-kicker">Golongan darah</dt>
+                            <dd class="mt-1">
+                                {{
+                                    !profile.blood_type ||
+                                    profile.blood_type === 'unknown'
+                                        ? 'Belum diketahui'
+                                        : profile.blood_type
+                                }}
+                            </dd>
+                        </div>
+                    </template>
+                </dl>
             </aside>
             <form
                 class="card @container/profile flex flex-col gap-5"

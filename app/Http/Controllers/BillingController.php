@@ -7,6 +7,7 @@ use App\Models\Transaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -41,9 +42,9 @@ class BillingController extends Controller
         return back()->with('success', 'Pelunasan berhasil dicatat.');
     }
 
-    public function receipt(Request $request, Reservation $reservation): Response
+    public function receipt(Reservation $reservation): Response
     {
-        abort_unless($request->user()->role === 'admin' || $reservation->patient_id === $request->user()->patientProfile?->id, 404);
+        Gate::authorize('view', $reservation);
         abort_unless($reservation->transaction()->exists(), 404);
 
         return Inertia::render('Shared/Receipt', ['reservation' => $reservation->load(['patient.user', 'schedule.doctor.polyclinic', 'transaction'])]);

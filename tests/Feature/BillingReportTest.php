@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PatientProfile;
 use App\Models\Reservation;
 use App\Models\Transaction;
 use App\Models\User;
@@ -29,6 +30,15 @@ test('paid receipt is available to its owner', function () {
     $reservation = $transaction->reservation;
 
     $this->actingAs($reservation->patient->user)->get(route('reservations.receipt', $reservation))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Shared/Receipt')->where('reservation.transaction.total_amount', 100000));
+});
+
+test('patients cannot view another patient paid receipt', function () {
+    $transaction = Transaction::factory()->create();
+    $otherPatient = PatientProfile::factory()->create();
+
+    $this->actingAs($otherPatient->user)
+        ->get(route('reservations.receipt', $transaction->reservation))
+        ->assertNotFound();
 });
 
 test('reports summarize visits and revenues and export valid containers', function () {

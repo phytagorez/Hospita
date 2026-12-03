@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,7 +62,7 @@ class ReservationController extends Controller
 
     public function show(Request $request, Reservation $reservation): Response
     {
-        $this->authorizeOwner($request, $reservation);
+        Gate::authorize('view', $reservation);
         if ($request->user()->role === 'admin') {
             $reservation->load(['patient.user', 'schedule.doctor.polyclinic']);
 
@@ -92,9 +93,9 @@ class ReservationController extends Controller
         return Inertia::render('Patient/Ticket', ['reservation' => $reservation, 'estimate' => $reservation->appointment_time === null ? $start->copy()->addMinutes((int) ($patientsAhead * $duration / $reservation->schedule->max_quota))->format('H:i') : null, 'canCancel' => $request->user()->role === 'patient' && $reservation->status === 'booked' && $reservation->appointmentStartsAt()->gt(now())]);
     }
 
-    public function destroy(Request $request, Reservation $reservation, BookingService $booking): RedirectResponse
+    public function destroy(Reservation $reservation, BookingService $booking): RedirectResponse
     {
-        $this->authorizeOwner($request, $reservation);
+        Gate::authorize('cancel', $reservation);
         $booking->cancel($reservation);
 
         return back()->with('success', 'Reservasi dibatalkan. Kuota telah dikembalikan.');
@@ -105,17 +106,10 @@ class ReservationController extends Controller
         return Inertia::render('Patient/History', ['reservations' => Reservation::with(['schedule.doctor.polyclinic', 'transaction'])->where('patient_id', $request->user()->patientProfile->id ?? 0)->orderByDesc('reservation_date')->orderByDesc('id')->paginate(12)]);
     }
 
-    public function qr(Request $request, Reservation $reservation, QrCode $qr): HttpResponse
+    public function qr(Reservation $reservation, QrCode $qr): HttpResponse
     {
-        $this->authorizeOwner($request, $reservation);
-
-        abort_unless($request->user()->role === 'patient' && $reservation->status === 'booked', 404);
+        Gate::authorize('viewQr', $reservation);
 
         return response($qr->svg($reservation->booking_code), 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'private, no-store']);
-    }
-
-    private function authorizeOwner(Request $request, Reservation $reservation): void
-    {
-        abort_unless($request->user()->role === 'admin' || $reservation->patient_id === $request->user()->patientProfile?->id, 404);
     }
 }

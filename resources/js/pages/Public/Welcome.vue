@@ -50,36 +50,30 @@ const faqs = [
 <template>
     <ClinicLayout title="Beranda" public-page>
         <section
-            class="overflow-hidden rounded-[2rem] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             aria-labelledby="hero-title"
         >
-            <div
-                class="grid @min-[48rem]/content:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
-            >
+            <div class="grid @min-[48rem]/content:grid-cols-2">
                 <div
                     class="flex flex-col items-start justify-center px-[clamp(1.25rem,4cqi,4rem)] py-[clamp(2rem,5cqi,5rem)] @min-[48rem]/content:min-h-[clamp(23rem,39cqi,34rem)]"
                 >
                     <h1
                         id="hero-title"
-                        class="max-w-xl text-[clamp(2.125rem,1.1rem+3.8cqi,4.5rem)] leading-[1.08] font-extrabold tracking-[-0.055em] text-slate-950 dark:text-white"
+                        class="max-w-xl text-[clamp(2.125rem,1.1rem+3.3cqi,4rem)] leading-[1.1] font-semibold tracking-tight text-slate-950 dark:text-white"
                     >
-                        Atur kunjungan dokter
-                        <span class="text-blue-700 dark:text-blue-300"
-                            >dari rumah.</span
-                        >
+                        Buat janji pemeriksaan
                     </h1>
                     <p
                         class="mt-5 max-w-md text-base leading-7 text-slate-600 dark:text-slate-300"
                     >
-                        Pilih poliklinik dan jam praktik, simpan tiket
-                        kunjungan, lalu pantau antrean di akun Hospia.
+                        Pilih poliklinik, dokter, dan jam praktik. Simpan tiket
+                        kunjungan lalu pantau antrean dari akun Hospia.
                     </p>
                     <div class="mt-7 flex flex-wrap items-center gap-3">
-                        <Link :href="schedules()" class="btn rounded-full">
-                            <ClinicIcon name="calendar" :size="18" /> Cari
-                            jadwal dokter
-                        </Link>
-                        <a href="#cara-kerja" class="btn-secondary rounded-full"
+                        <Link :href="schedules()" class="btn"
+                            >Cari jadwal dokter</Link
+                        >
+                        <a href="#cara-kerja" class="btn-secondary"
                             >Cara reservasi</a
                         >
                     </div>
@@ -91,7 +85,7 @@ const faqs = [
                     </p>
                 </div>
                 <div
-                    class="relative isolate min-h-[clamp(16rem,42cqi,24rem)] overflow-hidden bg-blue-700"
+                    class="relative min-h-[clamp(15rem,40cqi,24rem)] bg-slate-100 dark:bg-slate-800"
                 >
                     <img
                         src="/images/doctor-portrait.jpg"
@@ -99,7 +93,7 @@ const faqs = [
                         width="1000"
                         height="1498"
                         fetchpriority="high"
-                        class="absolute inset-x-6 bottom-0 h-full w-[calc(100%-3rem)] rounded-t-3xl object-cover object-[center_22%] sm:inset-x-9 sm:w-[calc(100%-4.5rem)] @min-[48rem]/content:inset-x-auto @min-[48rem]/content:right-[10%] @min-[48rem]/content:h-[92%] @min-[48rem]/content:w-[80%]"
+                        class="absolute inset-0 h-full w-full object-cover object-[center_24%]"
                     />
                 </div>
             </div>
@@ -108,7 +102,7 @@ const faqs = [
         <section
             id="layanan"
             aria-labelledby="layanan-title"
-            class="scroll-mt-24 py-11 sm:py-14"
+            class="scroll-mt-24 py-10 sm:py-14"
         >
             <div
                 v-scroll-reveal
@@ -117,7 +111,7 @@ const faqs = [
                 <div>
                     <h2
                         id="layanan-title"
-                        class="text-3xl font-extrabold tracking-tight"
+                        class="text-3xl font-semibold tracking-tight"
                     >
                         Layanan poliklinik
                     </h2>
@@ -127,7 +121,7 @@ const faqs = [
                 </div>
                 <Link
                     :href="schedules()"
-                    class="inline-flex items-center gap-2 text-sm font-bold text-blue-700 dark:text-blue-300"
+                    class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-blue-300"
                 >
                     Lihat semua jadwal
                 </Link>
@@ -147,7 +141,7 @@ const faqs = [
                         <PolyclinicIcon :name="poli.name" :size="23" />
                     </span>
                     <span class="min-w-0 flex-1">
-                        <span class="block text-sm font-bold"
+                        <span class="block text-sm font-semibold"
                             >Poli {{ poli.name }}</span
                         >
                         <span
@@ -166,7 +160,7 @@ const faqs = [
             v-scroll-reveal
             id="tentang"
             aria-labelledby="tentang-title"
-            class="grid scroll-mt-24 overflow-hidden rounded-[1.75rem] bg-blue-950 text-white @min-[45rem]/content:grid-cols-2"
+            class="grid scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white @min-[45rem]/content:grid-cols-2 dark:border-slate-800 dark:bg-slate-900"
         >
             <img
                 src="/images/consultation.jpg"
@@ -179,11 +173,13 @@ const faqs = [
             <div class="flex flex-col justify-center px-6 py-8 sm:px-10">
                 <h2
                     id="tentang-title"
-                    class="text-3xl font-extrabold tracking-tight"
+                    class="text-3xl font-semibold tracking-tight"
                 >
                     Janji dan antrean dalam satu akun
                 </h2>
-                <p class="mt-4 max-w-md text-sm leading-7 text-blue-100">
+                <p
+                    class="mt-4 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300"
+                >
                     Buka riwayat untuk melihat tiket kunjungan. Setelah check-in
                     di meja pendaftaran, pantau perkembangan antrean dari
                     dashboard pasien.
@@ -194,12 +190,12 @@ const faqs = [
         <section
             id="cara-kerja"
             aria-labelledby="cara-kerja-title"
-            class="scroll-mt-24 py-11 sm:py-14"
+            class="scroll-mt-24 py-10 sm:py-14"
         >
             <h2
                 id="cara-kerja-title"
                 v-scroll-reveal
-                class="mb-5 text-3xl font-extrabold tracking-tight"
+                class="mb-5 text-3xl font-semibold tracking-tight"
             >
                 Cara reservasi
             </h2>
@@ -213,9 +209,9 @@ const faqs = [
                     <ClinicIcon
                         :name="step.icon"
                         :size="23"
-                        class="text-blue-700 dark:text-blue-300"
+                        class="text-slate-600 dark:text-slate-300"
                     />
-                    <h3 class="mt-3 text-sm font-bold">{{ step.title }}</h3>
+                    <h3 class="mt-3 text-sm font-semibold">{{ step.title }}</h3>
                     <p
                         class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300"
                     >
@@ -228,25 +224,27 @@ const faqs = [
         <section
             id="faq"
             aria-labelledby="faq-title"
-            class="grid scroll-mt-24 gap-5 rounded-[1.75rem] bg-blue-50 px-6 py-8 sm:px-8 @min-[43rem]/content:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] dark:bg-slate-900"
+            class="grid scroll-mt-24 items-start gap-6 border-t border-slate-200 pt-8 @min-[43rem]/content:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] dark:border-slate-800"
         >
             <h2
                 id="faq-title"
                 v-scroll-reveal
-                class="text-3xl font-extrabold tracking-tight"
+                class="text-3xl font-semibold tracking-tight"
             >
                 Pertanyaan umum
             </h2>
-            <div class="flex flex-col gap-2">
+            <div
+                class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900"
+            >
                 <details
                     v-for="faq in faqs"
                     :key="faq.question"
                     v-scroll-reveal
                     name="faq-hospia"
-                    class="group rounded-xl border border-blue-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"
+                    class="group px-4 py-4 sm:px-5"
                 >
                     <summary
-                        class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm text-sm font-bold [&::-webkit-details-marker]:hidden"
+                        class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden"
                     >
                         {{ faq.question }}
                         <span

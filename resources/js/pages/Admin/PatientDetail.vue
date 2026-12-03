@@ -21,11 +21,11 @@ defineProps<{ patient: Patient; reservations: Pagination<Reservation> }>();
                 {{ patient.user.name }}
             </h2>
             <div>
-                <p class="section-kicker">NO. REKAM MEDIS</p>
+                <p class="section-kicker">Nomor rekam medis</p>
                 <p class="mt-2 font-mono break-all">{{ patient.no_rm }}</p>
             </div>
             <div>
-                <p class="section-kicker">IDENTITAS</p>
+                <p class="section-kicker">Identitas</p>
                 <p class="mt-2">
                     {{ patient.nik }}<br /><span class="text-xs text-slate-500"
                         >{{ dateLabel(patient.birth_date) }} ·
@@ -38,7 +38,7 @@ defineProps<{ patient: Patient; reservations: Pagination<Reservation> }>();
                 </p>
             </div>
             <div>
-                <p class="section-kicker">KONTAK</p>
+                <p class="section-kicker">Kontak</p>
                 <p class="mt-2">
                     {{ patient.phone }}<br /><span
                         class="text-xs text-slate-500"

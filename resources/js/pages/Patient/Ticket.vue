@@ -62,19 +62,19 @@ function print() {
         </article>
         <article
             v-else
-            class="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            class="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
         >
             <header
-                class="flex flex-wrap items-start justify-between gap-4 bg-blue-900 p-7 text-white"
+                class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 p-[clamp(1rem,3cqi,1.75rem)] dark:border-slate-800 dark:bg-slate-800/60"
             >
                 <div>
-                    <span class="text-[10px] tracking-[0.2em] text-blue-200"
-                        >HOSPIA / TIKET KUNJUNGAN</span
-                    >
+                    <p class="section-kicker">Hospia</p>
                     <h2 class="mt-3 text-xl font-semibold">
                         {{ reservation.patient.user.name }}
                     </h2>
-                    <p class="mt-2 text-xs break-all text-blue-100">
+                    <p
+                        class="mt-2 text-xs break-all text-slate-600 dark:text-slate-300"
+                    >
                         {{ reservation.patient.no_rm }}
                     </p>
                 </div>
@@ -84,9 +84,9 @@ function print() {
                 class="grid gap-6 p-[clamp(1rem,3cqi,1.75rem)] @min-[36rem]/content:grid-cols-2"
             >
                 <div>
-                    <p class="section-kicker">NOMOR ANTREAN</p>
+                    <p class="section-kicker">Nomor antrean</p>
                     <p
-                        class="mt-2 font-mono text-7xl font-semibold text-blue-800 dark:text-blue-300"
+                        class="mt-2 text-6xl font-semibold text-blue-800 tabular-nums dark:text-blue-300"
                     >
                         {{ queueLabel(reservation.queue_number) }}
                     </p>

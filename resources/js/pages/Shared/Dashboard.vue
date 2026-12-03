@@ -37,8 +37,8 @@ usePoll(10000, {
         title="Dashboard"
         :description="
             $page.props.auth.user?.role === 'admin'
-                ? 'Pantau kunjungan dan aktivitas klinik hari ini dalam satu tampilan.'
-                : 'Rencanakan kunjungan Anda dan pantau antrean tanpa khawatir terlewat.'
+                ? 'Ringkasan kunjungan dan jadwal praktik hari ini.'
+                : 'Lihat reservasi Anda dan nomor antrean yang sedang dipanggil.'
         "
     >
         <AdminDashboard
@@ -101,7 +101,9 @@ usePoll(10000, {
                     class="card flex flex-col gap-2"
                 >
                     <p class="text-xs text-slate-500">{{ item.label }}</p>
-                    <p class="text-3xl font-semibold tracking-tight">
+                    <p
+                        class="text-3xl font-semibold tracking-tight tabular-nums"
+                    >
                         {{ item.value }}
                     </p>
                     <p
@@ -145,7 +147,7 @@ usePoll(10000, {
                 </p>
             </section>
             <section v-if="week.length" class="card mb-9">
-                <p class="section-kicker">7 HARI TERAKHIR</p>
+                <p class="section-kicker">7 hari terakhir</p>
                 <h2 class="mt-2 text-lg font-semibold">Aktivitas kunjungan</h2>
                 <div class="mt-7 flex h-40 items-end gap-3">
                     <div

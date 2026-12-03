@@ -39,7 +39,7 @@ function printRecord() {
             >
                 <div>
                     <p class="section-kicker mb-2">
-                        DOKUMEN INTERNAL · TIDAK BERLAKU UNTUK CHECK-IN
+                        Dokumen internal · Tidak berlaku untuk check-in
                     </p>
                     <h2 class="text-xl font-bold">
                         Reservasi #{{ record.id }}

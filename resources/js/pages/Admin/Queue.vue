@@ -64,15 +64,14 @@ const counts = computed(() => ({
         .length,
 }));
 const summary = computed(() => [
-    { title: 'Total antrean', value: counts.value.total, icon: 'users' },
-    { title: 'Menunggu check-in', value: counts.value.booked, icon: 'ticket' },
-    { title: 'Menunggu giliran', value: counts.value.waiting, icon: 'clock' },
+    { title: 'Total antrean', value: counts.value.total },
+    { title: 'Menunggu check-in', value: counts.value.booked },
+    { title: 'Menunggu giliran', value: counts.value.waiting },
     {
         title: 'Sedang diperiksa',
         value: counts.value.examining,
-        icon: 'doctor',
     },
-    { title: 'Selesai', value: counts.value.completed, icon: 'check' },
+    { title: 'Selesai', value: counts.value.completed },
 ]);
 function stopScan() {
     scanning.value = false;
@@ -204,35 +203,24 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
         title="Meja antrean & check-in"
         description="Catat kedatangan dan panggil pasien."
     >
-        <div
-            class="card mb-4 grid gap-x-5 gap-y-3 @min-[24rem]/content:grid-cols-2 @min-[42rem]/content:grid-cols-3 @min-[54rem]/content:grid-cols-5"
+        <dl
+            class="card mb-5 grid grid-cols-2 gap-x-4 gap-y-4 @min-[24rem]/content:grid-cols-3 @min-[50rem]/content:grid-cols-5"
             aria-label="Ringkasan antrean"
         >
-            <article
-                v-for="item in summary"
-                :key="item.title"
-                class="flex min-w-0 items-center gap-2.5"
-            >
-                <span
-                    class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+            <div v-for="item in summary" :key="item.title" class="min-w-0">
+                <dt
+                    class="text-xs font-medium text-slate-600 dark:text-slate-300"
                 >
-                    <ClinicIcon :name="item.icon" :size="18" />
-                </span>
-                <div>
-                    <p
-                        class="text-xs font-semibold text-slate-600 dark:text-slate-300"
-                    >
-                        {{ item.title }}
-                    </p>
-                    <p class="mt-1 text-xl font-extrabold tabular-nums">
-                        {{ item.value }}
-                    </p>
-                </div>
-            </article>
-        </div>
+                    {{ item.title }}
+                </dt>
+                <dd class="mt-1 text-2xl font-semibold tabular-nums">
+                    {{ item.value.toLocaleString('id-ID') }}
+                </dd>
+            </div>
+        </dl>
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h2 class="text-xl font-bold">Daftar antrean hari ini</h2>
+                <h2 class="text-xl font-semibold">Daftar antrean hari ini</h2>
                 <p class="mt-1 text-xs text-slate-500">
                     {{ visibleReservations.length }} dari
                     {{ reservations.length }} antrean
