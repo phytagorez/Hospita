@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman detail pasien menampilkan profil dan riwayat kunjungan pasien yang dipilih admin.
-// get /admin/pasien/{patient} ditangani oleh patientcontroller melalui model patientprofile.
-// reservationtable menampilkan riwayat, sedangkan paginationlinks memuat halaman berikutnya.
-
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';

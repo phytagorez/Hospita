@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman masuk menampilkan formulir email, kata sandi, ingat saya, dan pilihan google jika tersedia.
-// get dan post /login ditangani oleh authcontroller. get /auth/google memulai proses masuk melalui googleauthcontroller.
-// passwordinput menangani tampilan kata sandi, sedangkan autentikasi akun dan sesi ditangani di server.
-
 import { Link, useForm } from '@inertiajs/vue3';
 import PasswordInput from '@/components/PasswordInput.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';

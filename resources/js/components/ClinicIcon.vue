@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// komponen ini menyediakan ikon untuk menu dan aksi pada halaman klinik.
-// halaman dan komponen memilih ikon melalui nama yang dikirim sebagai prop.
-
 withDefaults(defineProps<{ name: string; size?: number }>(), { size: 20 });
 const paths: Record<string, string> = {
     pulse: 'M2 12h5l3-7 4 14 3-7h5',

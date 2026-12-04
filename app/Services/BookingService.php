@@ -10,10 +10,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/**
- * memeriksa jadwal, kuota, dan slot sebelum menyimpan reservasi dari formulir pasien atau meja antrean.
- * pembatalan memperbarui status reservasi agar kuotanya dapat dipakai kembali.
- */
 class BookingService
 {
     public const ADVANCE_BOOKING_DAYS = 7;

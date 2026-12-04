@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * menyimpan identitas dan kontak pasien. profil terhubung dengan satu akun dan riwayat reservasinya.
- *
  * @property int $id
  * @property int $user_id
  * @property string $no_rm

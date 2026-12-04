@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// layout ini menyediakan navigasi, kerangka halaman publik, dan menu sesuai peran pengguna.
-// tombol keluar meminta konfirmasi sebelum post /logout dikirim ke authcontroller.
-
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { confirmAction, showError, showSuccess } from '@/lib/alerts';

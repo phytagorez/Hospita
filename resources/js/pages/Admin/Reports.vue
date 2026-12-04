@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman laporan menampilkan kunjungan dan pendapatan menurut periode, poli, dan dokter.
-// get /admin/laporan memuat ringkasan dan tabel. parameter format meminta unduhan pdf atau xlsx pada rute yang sama.
-// reportcontroller membaca reservasi, poli, dan transaksi. reservationtable menampilkan daftar kunjungan.
-
 import { reactive } from 'vue';
 import { router } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';

@@ -17,10 +17,6 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * menyiapkan admin/masterdata untuk dokter dan poli serta admin/schedulemanagement untuk jadwal.
- * rute /admin/master menyimpan perubahan melalui model doctor, polyclinic, atau doctorschedule sesuai jenis data.
- */
 class MasterDataController extends Controller
 {
     public function index(): Response

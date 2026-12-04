@@ -18,10 +18,6 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * mengelola formulir daftar, konfirmasi email, dan pemulihan kata sandi pada auth/accountaccess.
- * rute pendaftaran dan pemulihan memperbarui model user setelah verifikasi yang sesuai.
- */
 class AccountAccessController extends Controller
 {
     private const PENDING_REGISTRATION = 'pending_registration';

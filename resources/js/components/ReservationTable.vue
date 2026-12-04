@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// tabel ini dipakai pada dashboard, riwayat pasien, detail pasien admin, dan laporan.
-// data berasal dari halaman pemanggil. tautan detail dan nota memakai rute reservasi.
-
 import { Link, usePage } from '@inertiajs/vue3';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { show, receipt } from '@/routes/reservations';

@@ -12,10 +12,6 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * menyiapkan patient/profile, admin/patients, dan admin/patientdetail.
- * model patientprofile menghubungkan akun pasien dengan data profil dan riwayat reservasi.
- */
 class PatientController extends Controller
 {
     public function profile(Request $request): Response

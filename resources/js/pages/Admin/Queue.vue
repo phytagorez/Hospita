@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman meja antrean menampilkan kunjungan hari ini, pencarian pasien, pemindai tiket, dan formulir walk-in.
-// get /admin/antrean memuat daftar. patch /admin/antrean/{reservation} mengubah status dan post /admin/walk-in mendaftarkan pasien.
-// queuecontroller membaca reservasi dan jadwal. queueservice memeriksa aturan waktu dan perubahan status.
-
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { show as viewReservation } from '@/routes/reservations';

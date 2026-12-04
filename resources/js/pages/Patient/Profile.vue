@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman profil menampilkan dan memperbarui data pasien, seperti nomor telepon dan alamat.
-// get /profil memuat profil. put /profil mengirim perubahan ke patientcontroller.
-// patientprofilerequest memvalidasi isian sebelum data disimpan ke model patientprofile.
-
 import { useForm } from '@inertiajs/vue3';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { update } from '@/routes/patient';

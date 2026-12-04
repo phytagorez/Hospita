@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman tiket menampilkan kode booking, nomor antrean, status, dan informasi kunjungan pasien.
-// get /reservasi/{reservation} memuat tiket. akhiran /qr mengambil kode qr dan akhiran /nota membuka nota pembayaran.
-// delete /reservasi/{reservation} meminta pembatalan lewat reservationcontroller dan bookingservice.
-
 import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';

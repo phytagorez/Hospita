@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman ini dipakai untuk daftar akun, konfirmasi email, dan pemulihan kata sandi.
-// accountaccesscontroller membuka formulir melalui /daftar, /daftar/konfirmasi, /lupa-kata-sandi, atau /atur-ulang-kata-sandi.
-// formulir mengirim post ke alamat yang diberikan controller. passwordinput dipakai pada formulir yang meminta kata sandi.
-
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PasswordInput from '@/components/PasswordInput.vue';

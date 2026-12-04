@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// komponen ini dipakai pada halaman masuk, daftar akun, dan atur ulang kata sandi.
-// tombol mata hanya mengubah tampilan isian. pengiriman formulir tetap diatur oleh halaman pemanggil.
-
 import { ref } from 'vue';
 
 defineOptions({ inheritAttrs: false });

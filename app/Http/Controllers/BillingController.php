@@ -13,10 +13,6 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * menyiapkan admin/billing untuk /admin/kasir dan shared/receipt untuk nota reservasi.
- * model reservation menyediakan kunjungan dan biaya administrasi. model transaction menyimpan pelunasan.
- */
 class BillingController extends Controller
 {
     public function index(Request $request): Response

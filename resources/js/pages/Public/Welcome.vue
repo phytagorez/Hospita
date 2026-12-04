@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman beranda memperkenalkan layanan klinik dan menampilkan poliklinik yang aktif.
-// get / ditangani oleh cliniccontroller, yang mengambil daftar dari model polyclinic.
-// tautan jadwal membuka /jadwal. halaman jadwal memerlukan sesi pengguna.
-
 import { Link } from '@inertiajs/vue3';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';

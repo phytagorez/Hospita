@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// komponen ini menampilkan label status reservasi pada antrean, tiket, catatan reservasi, dan tabel.
-// nilai status berasal dari halaman pemanggil, sedangkan labelnya diambil dari types/clinic.ts.
-
 import { statuses } from '@/types/clinic';
 defineProps<{ status: string }>();
 </script>

@@ -15,10 +15,6 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * menyiapkan formulir, tiket, dan riwayat pasien serta catatan reservasi untuk admin.
- * model doctorschedule memberi pilihan jadwal. model reservation menyimpan kunjungan, dan bookingservice menangani pemesanan serta pembatalan.
- */
 class ReservationController extends Controller
 {
     public function create(Request $request): Response|RedirectResponse

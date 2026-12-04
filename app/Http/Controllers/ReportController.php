@@ -12,10 +12,6 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/**
- * menyaring kunjungan dan pembayaran untuk halaman admin/reports pada /admin/laporan.
- * data dibaca dari reservasi, poli, dan transaksi. clinicreport membuat file pdf atau xlsx.
- */
 class ReportController extends Controller
 {
     public function index(Request $request, ClinicReport $report): Response|HttpResponse

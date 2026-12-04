@@ -1,8 +1,4 @@
 <script setup lang="ts">
-// halaman kelola jadwal menampilkan sesi dokter menurut hari dan formulir pengaturan jam, kuota, serta penutupan sesi.
-// get /admin/jadwal memuat daftar. post, put, dan delete memakai rute /admin/master dengan jenis schedules.
-// masterdatacontroller memvalidasi perubahan dan memakai model doctorschedule serta doctor.
-
 import { ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';

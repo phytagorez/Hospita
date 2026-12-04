@@ -10,8 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * menyimpan rincian biaya, metode, dan waktu pembayaran yang ditampilkan pada kasir, nota, dan laporan.
- *
  * @property int $id
  * @property int $reservation_id
  * @property int $admin_fee

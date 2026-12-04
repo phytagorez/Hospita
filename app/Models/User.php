@@ -13,8 +13,6 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 
 /**
- * menyimpan akun pasien dan admin untuk autentikasi. data identitas pasien dikelola melalui relasi patientprofile.
- *
  * @property int $id
  * @property string $name
  * @property string $email
