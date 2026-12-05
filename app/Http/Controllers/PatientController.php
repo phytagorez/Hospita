@@ -7,8 +7,10 @@ use App\Models\PatientProfile;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,5 +64,33 @@ class PatientController extends Controller
             ->orderByDesc('reservation_date')->orderByDesc('id')->paginate(15);
 
         return Inertia::render('Admin/PatientDetail', ['patient' => $patient->load('user'), 'reservations' => $reservations]);
+    }
+
+    public function updateRecord(Request $request, PatientProfile $patient): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:150'],
+            'no_rm' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('patient_profiles', 'no_rm')->ignore($patient)],
+            'nik' => ['sometimes', 'required', 'digits:16', Rule::unique('patient_profiles', 'nik')->ignore($patient)],
+            'birth_date' => ['sometimes', 'required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:1900-01-01'],
+            'gender' => ['sometimes', 'required', Rule::in(['male', 'female'])],
+            'blood_type' => ['sometimes', 'nullable', Rule::in(['A', 'B', 'AB', 'O', 'unknown'])],
+            'phone' => ['sometimes', 'required', 'regex:/^\\+?[0-9]{9,15}$/'],
+            'address' => ['sometimes', 'required', 'string', 'min:5', 'max:1000'],
+        ], attributes: [
+            'name' => 'nama pasien', 'no_rm' => 'nomor rekam medis', 'nik' => 'NIK',
+            'birth_date' => 'tanggal lahir', 'gender' => 'jenis kelamin', 'blood_type' => 'golongan darah',
+            'phone' => 'nomor HP', 'address' => 'alamat',
+        ]);
+
+        DB::transaction(function () use ($patient, $data): void {
+            if (isset($data['name'])) {
+                $patient->user->update(['name' => $data['name']]);
+            }
+
+            $patient->update(Arr::except($data, ['name']));
+        });
+
+        return back()->with('success', 'Data pasien berhasil diperbarui.');
     }
 }

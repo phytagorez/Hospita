@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/master/{entity}/{id}', [MasterDataController::class, 'destroy'])->whereIn('entity', ['polyclinics', 'doctors', 'schedules'])->whereNumber('id')->name('master.destroy');
         Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
         Route::get('/pasien/{patient}', [PatientController::class, 'show'])->name('patients.show');
+        Route::patch('/pasien/{patient}', [PatientController::class, 'updateRecord'])->name('patients.update');
         Route::get('/kasir', [BillingController::class, 'index'])->name('billing.index');
         Route::post('/kasir/{reservation}', [BillingController::class, 'store'])->name('billing.store');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports');

@@ -39,6 +39,48 @@ test('patient search finds RM NIK and name with history', function (string $fiel
     $this->get(route('admin.patients.show', $patient))->assertOk();
 })->with(['name', 'nik', 'no_rm']);
 
+test('an admin can correct identity and contact information from the patient detail', function () {
+    $patient = PatientProfile::factory()->create();
+    $detail = route('admin.patients.show', $patient);
+    $profileChanges = [
+        'no_rm' => 'RM-12345678',
+        'nik' => '1234567890123456',
+        'birth_date' => '1996-02-29',
+        'gender' => 'male',
+        'blood_type' => 'AB',
+        'phone' => '+628912345678',
+        'address' => 'Jalan Mawar No. 20',
+    ];
+
+    $this->actingAs(User::factory()->admin()->create())->from($detail)
+        ->patch(route('admin.patients.update', $patient), [
+            ...$profileChanges,
+            'name' => '  Siti Rahma  ',
+            'email' => 'changed@example.com',
+        ])->assertRedirect($detail)->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('patient_profiles', ['id' => $patient->id, 'user_id' => $patient->user_id, ...$profileChanges]);
+    $this->assertDatabaseHas('users', ['id' => $patient->user_id, 'name' => 'Siti Rahma', 'email' => $patient->user->email]);
+
+    $this->patch(route('admin.patients.update', $patient), ['phone' => '081234567899', 'nik' => $profileChanges['nik']])
+        ->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('patient_profiles', ['id' => $patient->id, ...$profileChanges, 'phone' => '081234567899']);
+});
+
+test('a patient record correction requires an admin and valid unique identifiers', function () {
+    $patient = PatientProfile::factory()->create();
+    $other = PatientProfile::factory()->create();
+    $route = route('admin.patients.update', $patient);
+
+    $this->patch($route, ['name' => 'Siti Rahma'])->assertRedirect(route('login'));
+    $this->actingAs($patient->user)->patch($route, ['name' => 'Siti Rahma'])->assertForbidden();
+    $this->actingAs(User::factory()->admin()->create())->patch($route, ['name' => '   '])->assertSessionHasErrors('name');
+    $this->patch($route, ['name' => 'Siti Rahma', 'nik' => $other->nik, 'no_rm' => $other->no_rm, 'phone' => 'abc'])
+        ->assertSessionHasErrors(['nik', 'no_rm', 'phone']);
+
+    expect($patient->user->fresh()->name)->toBe($patient->user->name);
+});
+
 test('onboarding returns the patient to the date and session they chose', function () {
     $user = User::factory()->create();
     $date = today()->addDays(2);
