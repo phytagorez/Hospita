@@ -3,14 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PatientProfileRequest;
+use App\Http\Requests\PatientRecordRequest;
 use App\Models\PatientProfile;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,7 +30,7 @@ class PatientController extends Controller
 
                 return true;
             }
-            PatientProfile::create([...$request->validated(), 'user_id' => $user->id, 'no_rm' => 'RM-'.Str::upper((string) Str::ulid())]);
+            PatientProfile::create([...$request->validated(), 'user_id' => $user->id]);
 
             return false;
         });
@@ -66,22 +65,9 @@ class PatientController extends Controller
         return Inertia::render('Admin/PatientDetail', ['patient' => $patient->load('user'), 'reservations' => $reservations]);
     }
 
-    public function updateRecord(Request $request, PatientProfile $patient): RedirectResponse
+    public function updateRecord(PatientRecordRequest $request, PatientProfile $patient): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:150'],
-            'no_rm' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('patient_profiles', 'no_rm')->ignore($patient)],
-            'nik' => ['sometimes', 'required', 'digits:16', Rule::unique('patient_profiles', 'nik')->ignore($patient)],
-            'birth_date' => ['sometimes', 'required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:1900-01-01'],
-            'gender' => ['sometimes', 'required', Rule::in(['male', 'female'])],
-            'blood_type' => ['sometimes', 'nullable', Rule::in(['A', 'B', 'AB', 'O', 'unknown'])],
-            'phone' => ['sometimes', 'required', 'regex:/^\\+?[0-9]{9,15}$/'],
-            'address' => ['sometimes', 'required', 'string', 'min:5', 'max:1000'],
-        ], attributes: [
-            'name' => 'nama pasien', 'no_rm' => 'nomor rekam medis', 'nik' => 'NIK',
-            'birth_date' => 'tanggal lahir', 'gender' => 'jenis kelamin', 'blood_type' => 'golongan darah',
-            'phone' => 'nomor HP', 'address' => 'alamat',
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($patient, $data): void {
             if (isset($data['name'])) {

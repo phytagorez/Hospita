@@ -8,6 +8,7 @@ use App\Models\Reservation;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -51,9 +52,7 @@ class ClinicController extends Controller
             'monitor' => $this->monitor(), 'week' => $admin ? $this->weeklyReservationCounts() : [],
             'adminOverview' => $admin ? [
                 'schedules' => DoctorSchedule::with('doctor.polyclinic')
-                    ->where('day_of_week', today()->dayOfWeek)->where('is_active', true)
-                    ->whereHas('doctor', fn ($doctor) => $doctor->where('is_active', true)
-                        ->whereHas('polyclinic', fn ($poli) => $poli->where('is_active', true)))
+                    ->where('day_of_week', today()->dayOfWeek)->withActiveProviders()
                     ->orderBy('start_time')->get(),
                 'services' => $today->groupBy('schedule.doctor.polyclinic.id')
                     ->map(fn ($items) => ['name' => $items->first()->schedule->doctor->polyclinic->name, 'count' => $items->count()])
@@ -80,7 +79,8 @@ class ClinicController extends Controller
         }, range(0, 6));
     }
 
-    public function monitor(): mixed
+    /** @return Collection<int, array{id: int, number: int, doctor: string, polyclinic: string, room: string}> */
+    private function monitor(): Collection
     {
         return Reservation::with('schedule.doctor.polyclinic')->whereDate('reservation_date', today())->where('status', 'examining')
             ->get()->map(fn (Reservation $item) => ['id' => $item->id, 'number' => $item->queue_number, 'doctor' => $item->schedule->doctor->name, 'polyclinic' => $item->schedule->doctor->polyclinic->name, 'room' => $item->schedule->doctor->polyclinic->room_location]);
@@ -90,7 +90,7 @@ class ClinicController extends Controller
     private function scheduleData(Request $request): array
     {
         $data = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()],
+            'date' => BookingService::dateRules(),
             'polyclinic' => ['nullable', 'integer', 'exists:polyclinics,id'],
         ]);
         $date = $data['date'] ?? today()->toDateString();
@@ -100,6 +100,11 @@ class ClinicController extends Controller
             ->get()->map(fn (DoctorSchedule $schedule) => $schedule->availabilityOn($date))
             ->sortByDesc('available')->values();
 
-        return ['schedules' => $schedules, 'filters' => ['date' => $date, 'polyclinic' => $data['polyclinic'] ?? ''], 'today' => today()->toDateString(), 'maxDate' => today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()];
+        return [
+            'schedules' => $schedules,
+            'filters' => ['date' => $date, 'polyclinic' => $data['polyclinic'] ?? ''],
+            'today' => today()->toDateString(),
+            'maxDate' => BookingService::lastBookableDate(),
+        ];
     }
 }

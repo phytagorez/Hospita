@@ -14,6 +14,24 @@ class BookingService
 {
     public const ADVANCE_BOOKING_DAYS = 7;
 
+    public const ACTIVE_RESERVATION_MESSAGE = 'Anda masih memiliki satu janji aktif. Selesaikan atau batalkan janji tersebut sebelum membuat janji baru.';
+
+    public static function lastBookableDate(): string
+    {
+        return today()->addDays(self::ADVANCE_BOOKING_DAYS)->toDateString();
+    }
+
+    /** @return list<string> */
+    public static function dateRules(bool $required = false): array
+    {
+        return [
+            $required ? 'required' : 'nullable',
+            'date_format:Y-m-d',
+            'after_or_equal:today',
+            'before_or_equal:'.self::lastBookableDate(),
+        ];
+    }
+
     public function book(PatientProfile $patient, int $scheduleId, string $date, string $complaint, string $type = 'online', ?string $appointmentTime = null): Reservation
     {
         return DB::transaction(function () use ($patient, $scheduleId, $date, $complaint, $type, $appointmentTime) {
@@ -22,13 +40,15 @@ class BookingService
             $visit = Carbon::parse($date);
             $start = Carbon::parse($date.' '.$schedule->start_time);
             $end = Carbon::parse($date.' '.$schedule->end_time);
-            if (! $schedule->is_active || ! $schedule->doctor->is_active || ! $schedule->doctor->polyclinic->is_active
-                || $schedule->closed_date?->toDateString() === $date || $visit->dayOfWeek !== $schedule->day_of_week
-                || $visit->lt(today()) || $visit->gt(today()->addDays(self::ADVANCE_BOOKING_DAYS)) || ($type === 'online' && $appointmentTime === null ? $start->lte(now()) : $end->lte(now()))) {
+            $wrongDay = $schedule->closed_date?->toDateString() === $date || $visit->dayOfWeek !== $schedule->day_of_week;
+            $outsideBookingWindow = $visit->lt(today()) || $visit->toDateString() > self::lastBookableDate();
+            $sessionEnded = ($type === 'online' && $appointmentTime === null ? $start : $end)->lte(now());
+
+            if (! $schedule->hasActiveProviders() || $wrongDay || $outsideBookingWindow || $sessionEnded) {
                 throw ValidationException::withMessages(['schedule_id' => 'Jadwal tidak tersedia atau sesi telah ditutup.']);
             }
             if ($patient->reservations()->pending()->exists()) {
-                throw ValidationException::withMessages(['schedule_id' => 'Anda masih memiliki satu janji aktif. Selesaikan atau batalkan janji tersebut sebelum membuat janji baru.']);
+                throw ValidationException::withMessages(['schedule_id' => self::ACTIVE_RESERVATION_MESSAGE]);
             }
             $session = Reservation::where('schedule_id', $scheduleId)->whereDate('reservation_date', $date);
             if ((clone $session)->where('status', '!=', 'cancelled')->count() >= $schedule->max_quota) {

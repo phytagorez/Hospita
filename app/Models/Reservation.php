@@ -87,6 +87,23 @@ class Reservation extends Model
             : $this->appointmentStartsAt()->addMinutes(DoctorSchedule::APPOINTMENT_MINUTES);
     }
 
+    public function estimatedTime(): ?string
+    {
+        if ($this->appointment_time !== null) {
+            return null;
+        }
+
+        $start = $this->appointmentStartsAt();
+        $duration = $start->diffInMinutes($this->checkInClosesAt());
+        $patientsAhead = self::where('schedule_id', $this->schedule_id)
+            ->whereDate('reservation_date', $this->reservation_date)
+            ->where('queue_number', '<', $this->queue_number)
+            ->where('status', '!=', 'cancelled')
+            ->count();
+
+        return $start->addMinutes((int) ($patientsAhead * $duration / $this->schedule->max_quota))->format('H:i');
+    }
+
     public function examinationFinishesAt(): CarbonInterface
     {
         return $this->updated_at->copy()->addMinutes(DoctorSchedule::APPOINTMENT_MINUTES);

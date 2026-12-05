@@ -17,7 +17,7 @@ class ReservationRequest extends FormRequest
     {
         return [
             'schedule_id' => ['required', 'integer', 'exists:doctor_schedules,id'],
-            'reservation_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()],
+            'reservation_date' => BookingService::dateRules(required: true),
             'appointment_time' => ['nullable', 'date_format:H:i'],
             'complaint' => ['required', 'string', 'min:5', 'max:2000'],
         ];

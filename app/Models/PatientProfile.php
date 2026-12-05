@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -29,6 +30,13 @@ class PatientProfile extends Model
 {
     /** @use HasFactory<PatientProfileFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (PatientProfile $profile): void {
+            $profile->no_rm ??= 'RM-'.Str::upper((string) Str::ulid());
+        });
+    }
 
     /** @return array<string, string> */
     protected function casts(): array

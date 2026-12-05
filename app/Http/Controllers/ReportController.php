@@ -7,6 +7,7 @@ use App\Models\Reservation;
 use App\Support\ClinicReport;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -33,35 +34,38 @@ class ReportController extends Controller
         if (! empty($data['format']) && $visits->isEmpty()) {
             abort(404, 'Tidak ada kunjungan untuk diunduh pada periode dan poliklinik yang dipilih.');
         }
+        if (($format = $data['format'] ?? null) !== null) {
+            return $this->download($report, $visits, $format, $from, $to);
+        }
+
         $summary = $visits->groupBy(fn ($item) => $item->schedule->doctor->polyclinic->name)->map(fn ($items, $name) => [
-            'name' => $name, 'visits' => $items->count(), 'completed' => $items->where('status', 'completed')->count(),
-            'revenue' => $items->sum(fn ($item) => $item->transaction->total_amount ?? 0),
+            'name' => $name,
+            ...$report->metrics($items),
         ])->values();
         $doctorSummary = $visits->groupBy(fn ($item) => $item->schedule->doctor_id)->map(fn ($items) => [
             'name' => $items->first()->schedule->doctor->name,
             'polyclinic' => $items->first()->schedule->doctor->polyclinic->name,
-            'visits' => $items->count(), 'completed' => $items->where('status', 'completed')->count(),
-            'revenue' => $items->sum(fn ($item) => $item->transaction->total_amount ?? 0),
+            ...$report->metrics($items),
         ])->values();
-        if (! empty($data['format'])) {
-            $rows = [['Tanggal', 'Booking', 'No RM', 'Pasien', 'Poli', 'Dokter', 'Status', 'Metode', 'Total (Rp)']];
-            $details = [];
-            foreach ($visits as $item) {
-                $rows[] = [$item->reservation_date->toDateString(), $item->booking_code, $item->patient->no_rm, $item->patient->user->name,
-                    $item->schedule->doctor->polyclinic->name, $item->schedule->doctor->name, $item->status, $item->transaction->payment_method ?? '-', $item->transaction->total_amount ?? 0];
-                $details[] = $item->reservation_date->toDateString().' | '.$item->booking_code.' | '.$item->patient->user->name;
-                $details[] = $item->schedule->doctor->polyclinic->name.' / '.$item->schedule->doctor->name.' | '.$item->status.' | Rp '.number_format($item->transaction->total_amount ?? 0, 0, ',', '.');
-                $details[] = '';
-            }
-            if ($data['format'] === 'xlsx') {
-                return response($report->spreadsheet($rows), 200, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition' => 'attachment; filename="laporan-klinik.xlsx"', 'Cache-Control' => 'private, no-store']);
-            }
-            $lines = ['HOSPIA - LAPORAN KUNJUNGAN', $from.' s/d '.$to, 'Total kunjungan: '.(count($rows) - 1).' | Pendapatan: Rp '.number_format($summary->sum('revenue'), 0, ',', '.'), ''];
-            array_push($lines, ...$details);
-
-            return response($report->pdf($lines), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="laporan-klinik.pdf"', 'Cache-Control' => 'private, no-store']);
-        }
 
         return Inertia::render('Admin/Reports', ['reservations' => $query->paginate(20)->withQueryString(), 'summary' => $summary, 'doctorSummary' => $doctorSummary, 'polyclinics' => Polyclinic::orderBy('name')->get(), 'filters' => ['from' => $from, 'to' => $to, 'polyclinic' => $data['polyclinic'] ?? '']]);
+    }
+
+    /** @param Collection<int, Reservation> $visits */
+    private function download(ClinicReport $report, Collection $visits, string $format, string $from, string $to): HttpResponse
+    {
+        if ($format === 'xlsx') {
+            $content = $report->spreadsheet($report->rows($visits));
+            $contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        } else {
+            $content = $report->pdf($report->lines($visits, $from, $to));
+            $contentType = 'application/pdf';
+        }
+
+        return response($content, 200, [
+            'Content-Type' => $contentType,
+            'Content-Disposition' => 'attachment; filename="laporan-klinik.'.$format.'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

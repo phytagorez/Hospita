@@ -26,7 +26,7 @@ class QueueService
             } else {
                 $user = User::create(['name' => $data['name'], 'email' => Str::uuid().'@walkin.invalid', 'password' => Str::random(64), 'role' => 'patient']);
                 $patient = PatientProfile::create([
-                    'user_id' => $user->id, 'no_rm' => 'RM-'.Str::upper((string) Str::ulid()),
+                    'user_id' => $user->id,
                     ...array_intersect_key($data, array_flip(['nik', 'birth_date', 'gender', 'phone', 'address'])),
                 ]);
             }

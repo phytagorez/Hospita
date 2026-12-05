@@ -42,15 +42,27 @@ class DoctorSchedule extends Model
 
     /** @param Builder<DoctorSchedule> $query */
     #[Scope]
+    protected function withActiveProviders(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->whereHas('doctor', fn (Builder $doctor) => $doctor->where('is_active', true)
+                ->whereHas('polyclinic', fn (Builder $polyclinic) => $polyclinic->where('is_active', true)));
+    }
+
+    public function hasActiveProviders(): bool
+    {
+        return $this->is_active && $this->doctor->is_active && $this->doctor->polyclinic->is_active;
+    }
+
+    /** @param Builder<DoctorSchedule> $query */
+    #[Scope]
     protected function patientSessions(Builder $query, string $date): void
     {
         $query->with(['doctor.polyclinic', 'reservations' => fn ($reservations) => $reservations
             ->select(['id', 'schedule_id', 'appointment_time'])
             ->whereDate('reservation_date', $date)->whereNotNull('appointment_time')->where('status', '!=', 'cancelled')])
             ->where('day_of_week', Carbon::parse($date)->dayOfWeek)
-            ->where('is_active', true)
-            ->whereHas('doctor', fn ($doctor) => $doctor->where('is_active', true)
-                ->whereHas('polyclinic', fn ($poli) => $poli->where('is_active', true)))
+            ->withActiveProviders()
             ->withCount(['reservations as booked_count' => fn ($reservations) => $reservations
                 ->whereDate('reservation_date', $date)->where('status', '!=', 'cancelled')])
             ->orderBy('start_time')->orderBy('id');

@@ -2,11 +2,75 @@
 
 namespace App\Support;
 
+use App\Models\Reservation;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use ZipArchive;
 
 class ClinicReport
 {
+    /**
+     * @param  Collection<int, Reservation>  $visits
+     * @return array{visits: int, completed: int, revenue: int}
+     */
+    public function metrics(Collection $visits): array
+    {
+        return [
+            'visits' => $visits->count(),
+            'completed' => $visits->where('status', 'completed')->count(),
+            'revenue' => $visits->sum(fn (Reservation $visit): int => $visit->transaction?->total_amount ?? 0),
+        ];
+    }
+
+    /**
+     * @param  iterable<Reservation>  $visits
+     * @return list<list<string|int>>
+     */
+    public function rows(iterable $visits): array
+    {
+        $rows = [['Tanggal', 'Booking', 'No RM', 'Pasien', 'Poli', 'Dokter', 'Status', 'Metode', 'Total (Rp)']];
+
+        foreach ($visits as $visit) {
+            $doctor = $visit->schedule->doctor;
+            $rows[] = [
+                $visit->reservation_date->toDateString(), $visit->booking_code, $visit->patient->no_rm,
+                $visit->patient->user->name, $doctor->polyclinic->name, $doctor->name,
+                $visit->status, $visit->transaction?->payment_method ?? '-', $visit->transaction?->total_amount ?? 0,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  iterable<Reservation>  $visits
+     * @return list<string>
+     */
+    public function lines(iterable $visits, string $from, string $to): array
+    {
+        $details = [];
+        $count = 0;
+        $revenue = 0;
+
+        foreach ($visits as $visit) {
+            $doctor = $visit->schedule->doctor;
+            $amount = $visit->transaction?->total_amount ?? 0;
+            $revenue += $amount;
+            $count++;
+            $details[] = $visit->reservation_date->toDateString().' | '.$visit->booking_code.' | '.$visit->patient->user->name;
+            $details[] = $doctor->polyclinic->name.' / '.$doctor->name.' | '.$visit->status.' | Rp '.number_format($amount, 0, ',', '.');
+            $details[] = '';
+        }
+
+        return [
+            'HOSPIA - LAPORAN KUNJUNGAN',
+            $from.' s/d '.$to,
+            'Total kunjungan: '.$count.' | Pendapatan: Rp '.number_format($revenue, 0, ',', '.'),
+            '',
+            ...$details,
+        ];
+    }
+
     /** @param list<list<string|int>> $rows */
     public function spreadsheet(array $rows): string
     {

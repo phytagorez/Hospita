@@ -10,7 +10,6 @@ use App\Support\QrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,7 +19,7 @@ class ReservationController extends Controller
     public function create(Request $request): Response|RedirectResponse
     {
         $data = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString()],
+            'date' => BookingService::dateRules(),
             'schedule' => ['nullable', 'integer', 'min:1'],
         ]);
         if (! $request->user()->patientProfile) {
@@ -31,7 +30,7 @@ class ReservationController extends Controller
         $activeReservation = $request->user()->patientProfile->reservations()->pending()->first();
         if ($activeReservation) {
             return redirect()->route('reservations.show', $activeReservation)
-                ->with('error', 'Anda masih memiliki satu janji aktif. Selesaikan atau batalkan janji tersebut sebelum membuat janji baru.');
+                ->with('error', BookingService::ACTIVE_RESERVATION_MESSAGE);
         }
         $date = $data['date'] ?? today()->toDateString();
         $sessions = DoctorSchedule::patientSessions($date)->get()
@@ -47,7 +46,7 @@ class ReservationController extends Controller
             'schedules' => $schedules,
             'sessionsEnded' => $sessions->isNotEmpty() && $sessions->every('unavailable_reason', 'Sesi sudah berakhir'),
             'today' => today()->toDateString(),
-            'maxDate' => today()->addDays(BookingService::ADVANCE_BOOKING_DAYS)->toDateString(),
+            'maxDate' => BookingService::lastBookableDate(),
         ]);
     }
 
@@ -65,34 +64,42 @@ class ReservationController extends Controller
     public function show(Request $request, Reservation $reservation): Response
     {
         Gate::authorize('view', $reservation);
-        if ($request->user()->role === 'admin') {
-            $reservation->load(['patient.user', 'schedule.doctor.polyclinic']);
 
-            return Inertia::render('Admin/ReservationRecord', ['record' => [
-                'id' => $reservation->id,
-                'name' => $reservation->patient->user->name,
-                'medicalNumber' => $reservation->patient->no_rm,
-                'date' => $reservation->reservation_date->toDateString(),
-                'doctor' => $reservation->schedule->doctor->name,
-                'polyclinic' => $reservation->schedule->doctor->polyclinic->name,
-                'startTime' => $reservation->schedule->start_time,
-                'endTime' => $reservation->schedule->end_time,
-                'bookingCode' => $reservation->booking_code,
-                'appointmentTime' => $reservation->appointment_time,
-                'queueNumber' => $reservation->queue_number,
-                'status' => $reservation->status,
-                'complaint' => $reservation->complaint,
-            ]]);
-        }
+        return $request->user()->role === 'admin'
+            ? $this->adminRecord($reservation)
+            : $this->patientTicket($reservation);
+    }
+
+    private function adminRecord(Reservation $reservation): Response
+    {
+        $reservation->load(['patient.user', 'schedule.doctor.polyclinic']);
+
+        return Inertia::render('Admin/ReservationRecord', ['record' => [
+            'id' => $reservation->id,
+            'name' => $reservation->patient->user->name,
+            'medicalNumber' => $reservation->patient->no_rm,
+            'date' => $reservation->reservation_date->toDateString(),
+            'doctor' => $reservation->schedule->doctor->name,
+            'polyclinic' => $reservation->schedule->doctor->polyclinic->name,
+            'startTime' => $reservation->schedule->start_time,
+            'endTime' => $reservation->schedule->end_time,
+            'bookingCode' => $reservation->booking_code,
+            'appointmentTime' => $reservation->appointment_time,
+            'queueNumber' => $reservation->queue_number,
+            'status' => $reservation->status,
+            'complaint' => $reservation->complaint,
+        ]]);
+    }
+
+    private function patientTicket(Reservation $reservation): Response
+    {
         $reservation->load(['patient.user', 'schedule.doctor.polyclinic', 'transaction']);
-        $start = Carbon::parse($reservation->reservation_date->toDateString().' '.$reservation->schedule->start_time);
-        $duration = $start->diffInMinutes(Carbon::parse($reservation->reservation_date->toDateString().' '.$reservation->schedule->end_time));
-        $patientsAhead = Reservation::where('schedule_id', $reservation->schedule_id)
-            ->whereDate('reservation_date', $reservation->reservation_date)
-            ->where('queue_number', '<', $reservation->queue_number)
-            ->where('status', '!=', 'cancelled')->count();
 
-        return Inertia::render('Patient/Ticket', ['reservation' => $reservation, 'estimate' => $reservation->appointment_time === null ? $start->copy()->addMinutes((int) ($patientsAhead * $duration / $reservation->schedule->max_quota))->format('H:i') : null, 'canCancel' => $request->user()->role === 'patient' && $reservation->status === 'booked' && $reservation->appointmentStartsAt()->gt(now())]);
+        return Inertia::render('Patient/Ticket', [
+            'reservation' => $reservation,
+            'estimate' => $reservation->estimatedTime(),
+            'canCancel' => $reservation->status === 'booked' && $reservation->appointmentStartsAt()->gt(now()),
+        ]);
     }
 
     public function destroy(Reservation $reservation, BookingService $booking): RedirectResponse
