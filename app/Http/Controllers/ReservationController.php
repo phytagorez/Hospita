@@ -38,9 +38,11 @@ class ReservationController extends Controller
             ->map(fn (DoctorSchedule $schedule) => $schedule->availabilityOn($date));
         $schedules = $sessions->where('available', true)->values();
         $scheduleId = (int) ($data['schedule'] ?? 0);
+        $requestedScheduleUnavailable = $scheduleId > 0 && ! $schedules->contains('id', $scheduleId);
 
         return Inertia::render('Patient/Booking', [
-            'scheduleId' => $schedules->contains('id', $scheduleId) ? $scheduleId : 0,
+            'scheduleId' => $requestedScheduleUnavailable ? 0 : $scheduleId,
+            'requestedScheduleUnavailable' => $requestedScheduleUnavailable,
             'date' => $date,
             'schedules' => $schedules,
             'sessionsEnded' => $sessions->isNotEmpty() && $sessions->every('unavailable_reason', 'Sesi sudah berakhir'),

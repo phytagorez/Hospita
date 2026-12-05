@@ -8,7 +8,7 @@ defineProps<{ status: string }>();
             'inline-flex rounded-full px-2.5 py-1 text-xs font-medium',
             status === 'completed'
                 ? 'bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
-                : status === 'cancelled'
+                : status === 'cancelled' || status === 'no_show'
                   ? 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                   : status === 'examining'
                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import PasswordInput from '@/components/PasswordInput.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { store } from '@/routes/login';
 import { redirect } from '@/routes/google';
@@ -38,7 +39,8 @@ const form = useForm({ email: '', password: '', remember: false });
                     </h1>
                 </div>
                 <label class="field"
-                    >Email<input
+                    ><span>Email <RequiredMark /></span
+                    ><input
                         v-model="form.email"
                         type="email"
                         autocomplete="username"
@@ -47,7 +49,9 @@ const form = useForm({ email: '', password: '', remember: false });
                 /></label>
                 <div class="field">
                     <div class="flex items-center justify-between gap-3">
-                        <label for="password">Kata sandi</label>
+                        <label for="password"
+                            >Kata sandi <RequiredMark
+                        /></label>
                         <Link
                             :href="forgot()"
                             class="font-semibold text-blue-700 hover:underline dark:text-blue-300"

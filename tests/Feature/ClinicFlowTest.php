@@ -125,6 +125,7 @@ test('check in calling skipping and completion follow the queue state machine', 
 
     $this->actingAs($reservation->patient->user)->get(route('reservations.show', $reservation))
         ->assertInertia(fn (Assert $page) => $page->where('reservation.status', 'completed'));
+    $this->get(route('reservations.qr', $reservation))->assertNotFound();
 });
 
 test('check in is refused outside the booked time slot through either queue route', function (string $time, string $message) {
@@ -185,6 +186,64 @@ test('ticket and QR load for their owner', function () {
 
     $this->get(route('reservations.show', $reservation))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Patient/Ticket')->where('canCancel', true)->where('estimate', '08:00'));
     $this->get(route('reservations.qr', $reservation))->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->assertSee('<svg', false);
+});
+
+test('missed bookings expire at the check-in deadline and stop blocking another booking', function (?string $appointmentTime, string $deadline) {
+    $reservation = Reservation::factory()->create(['appointment_time' => $appointmentTime]);
+    $this->actingAs($reservation->patient->user);
+    $this->get(route('reservations.qr', $reservation))->assertOk();
+
+    $this->travelTo(Carbon::parse('2026-11-09 '.$deadline, 'Asia/Jakarta'));
+
+    $this->get(route('reservations.show', $reservation))
+        ->assertInertia(fn (Assert $page) => $page->where('reservation.status', 'no_show')->where('canCancel', false));
+    $this->get(route('reservations.qr', $reservation))->assertNotFound();
+    $this->get(route('patient.history'))
+        ->assertInertia(fn (Assert $page) => $page->where('reservations.data.0.status', 'no_show'));
+    $this->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('reservations', 0));
+
+    $tomorrow = DoctorSchedule::factory()->create(['day_of_week' => 2]);
+    $this->post(route('reservations.store'), [
+        'schedule_id' => $tomorrow->id,
+        'reservation_date' => '2026-11-10',
+        'appointment_time' => '08:00',
+        'complaint' => 'Pemeriksaan lanjutan',
+    ])->assertSessionHasNoErrors();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.queue.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('reservations.0.status', 'no_show'));
+})->with([
+    'booked slot' => ['09:30', '10:00:00'],
+    'legacy booking without a slot' => [null, '12:00:00'],
+]);
+
+test('morning and afternoon sessions for one doctor keep their own booking times', function () {
+    $patient = PatientProfile::factory()->create();
+    $morning = DoctorSchedule::factory()->create();
+    $afternoon = DoctorSchedule::factory()->for($morning->doctor, 'doctor')->create([
+        'start_time' => '16:00',
+        'end_time' => '20:00',
+    ]);
+
+    $this->actingAs($patient->user)->get(route('reservations.create', ['schedule' => $morning->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('scheduleId', $morning->id)
+            ->where('schedules.0.id', $morning->id)
+            ->where('schedules.0.available_slots.0', '08:00')
+            ->where('schedules.0.available_slots.7', '11:30')
+            ->has('schedules.0.available_slots', 8)
+            ->where('schedules.1.id', $afternoon->id)
+            ->where('schedules.1.available_slots.0', '16:00'));
+
+    $this->post(route('reservations.store'), [
+        'schedule_id' => $morning->id,
+        'reservation_date' => '2026-11-09',
+        'appointment_time' => '16:00',
+        'complaint' => 'Pemeriksaan kesehatan',
+    ])->assertSessionHasErrors(['appointment_time']);
+    $this->assertDatabaseCount('reservations', 0);
 });
 
 test('admins can view the reservation record without receiving a patient check-in QR', function () {

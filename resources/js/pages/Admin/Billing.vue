@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { index, store } from '@/routes/admin/billing';
 import { receipt } from '@/routes/reservations';
@@ -90,14 +91,16 @@ function submit() {
                     </p>
                 </div>
                 <label class="field"
-                    >Biaya konsultasi (Rp)<input
+                    ><span>Biaya konsultasi (Rp) <RequiredMark /></span
+                    ><input
                         v-model="form.consultation_fee"
                         type="number"
                         min="0"
                         max="10000000"
                         required /></label
                 ><label class="field"
-                    >Metode pembayaran<select v-model="form.payment_method">
+                    ><span>Metode pembayaran <RequiredMark /></span
+                    ><select v-model="form.payment_method" required>
                         <option value="cash">Tunai</option>
                         <option value="qris">QRIS (verifikasi manual)</option>
                     </select></label
@@ -124,8 +127,10 @@ function submit() {
                     required
                     class="mt-0.5 size-4 shrink-0 accent-blue-700"
                 />
-                Saya telah memverifikasi penerimaan pembayaran sebesar
-                {{ money(total) }}.
+                <span>
+                    Saya telah memverifikasi penerimaan pembayaran sebesar
+                    {{ money(total) }}. <RequiredMark />
+                </span>
             </label>
             <button
                 class="btn self-start"

@@ -119,4 +119,5 @@ export const statuses: Record<string, string> = {
     completed: 'Selesai',
     skipped: 'Dilewati',
     cancelled: 'Dibatalkan',
+    no_show: 'Tidak hadir',
 };

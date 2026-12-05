@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicIcon from '@/components/ClinicIcon.vue';
 
 const props = defineProps<{
@@ -8,6 +9,7 @@ const props = defineProps<{
     max?: string;
     clearable?: boolean;
     inline?: boolean;
+    required?: boolean;
 }>();
 const model = defineModel<string>({ required: true });
 const dialog = ref<HTMLDialogElement>();
@@ -104,7 +106,7 @@ function select(value: string) {
 
 <template>
     <div class="field">
-        <span v-if="!inline">{{ label }}</span>
+        <span v-if="!inline">{{ label }} <RequiredMark v-if="required" /></span>
         <button
             v-if="!inline"
             ref="trigger"
@@ -142,7 +144,7 @@ function select(value: string) {
             <div class="flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
                     <h2 :id="titleId" class="text-sm font-semibold">
-                        {{ label }}
+                        {{ label }} <RequiredMark v-if="required && inline" />
                     </h2>
                     <button
                         type="button"

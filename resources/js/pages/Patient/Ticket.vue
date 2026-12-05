@@ -37,11 +37,17 @@ function print() {
         "
     >
         <article
-            v-if="reservation.status === 'cancelled'"
+            v-if="['cancelled', 'no_show'].includes(reservation.status)"
             class="card mx-auto max-w-3xl"
         >
-            <StatusBadge status="cancelled" />
-            <h2 class="mt-4 text-xl font-semibold">Reservasi dibatalkan</h2>
+            <StatusBadge :status="reservation.status" />
+            <h2 class="mt-4 text-xl font-semibold">
+                {{
+                    reservation.status === 'cancelled'
+                        ? 'Reservasi dibatalkan'
+                        : 'Waktu check-in berakhir'
+                }}
+            </h2>
             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
                 Tiket ini sudah tidak berlaku untuk check-in.
             </p>

@@ -2,6 +2,7 @@
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { login } from '@/routes';
 import { request as forgot } from '@/routes/password';
@@ -70,7 +71,7 @@ function submit() {
                 v-if="mode === 'register' || mode === 'complete'"
                 class="field"
             >
-                Nama lengkap
+                <span>Nama lengkap <RequiredMark /></span>
                 <input
                     v-model="form.name"
                     autocomplete="name"
@@ -79,7 +80,7 @@ function submit() {
                 />
             </label>
             <label class="field">
-                Email
+                <span>Email <RequiredMark /></span>
                 <input
                     v-model="form.email"
                     type="email"
@@ -92,7 +93,10 @@ function submit() {
             <template v-if="settingPassword">
                 <div class="field">
                     <label for="password">
-                        {{ mode === 'reset' ? 'Kata sandi baru' : 'Kata sandi' }}
+                        {{
+                            mode === 'reset' ? 'Kata sandi baru' : 'Kata sandi'
+                        }}
+                        <RequiredMark />
                     </label>
                     <PasswordInput
                         id="password"
@@ -107,7 +111,9 @@ function submit() {
                     </span>
                 </div>
                 <div class="field">
-                    <label for="password-confirmation">Konfirmasi kata sandi</label>
+                    <label for="password-confirmation"
+                        >Konfirmasi kata sandi <RequiredMark
+                    /></label>
                     <PasswordInput
                         id="password-confirmation"
                         v-model="form.password_confirmation"

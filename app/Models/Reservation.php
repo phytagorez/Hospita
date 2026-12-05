@@ -7,6 +7,7 @@ use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,7 +50,29 @@ class Reservation extends Model
     #[Scope]
     protected function pending(Builder $query): void
     {
-        $query->whereIn('status', self::PENDING)->whereDate('reservation_date', '>=', today());
+        $now = now();
+        $slotCutoff = $now->copy()->subMinutes(DoctorSchedule::APPOINTMENT_MINUTES);
+
+        $query->whereIn('status', self::PENDING)
+            ->whereDate('reservation_date', '>=', $now)
+            ->where(function (Builder $query) use ($now, $slotCutoff): void {
+                $query->where('status', '!=', 'booked')
+                    ->orWhereDate('reservation_date', '>', $now)
+                    ->orWhere(function (Builder $query) use ($now, $slotCutoff): void {
+                        $query->whereNotNull('appointment_time')
+                            ->when($slotCutoff->isSameDay($now), fn (Builder $query) => $query->whereTime('appointment_time', '>', $slotCutoff->toTimeString()));
+                    })
+                    ->orWhere(function (Builder $query) use ($now): void {
+                        $query->whereNull('appointment_time')
+                            ->whereHas('schedule', fn (Builder $query) => $query->whereTime('end_time', '>', $now->toTimeString()));
+                    });
+            });
+    }
+
+    /** @return Attribute<string, never> */
+    protected function status(): Attribute
+    {
+        return Attribute::get(fn (string $status): string => $status === 'booked' && $this->checkInClosesAt()->lte(now()) ? 'no_show' : $status);
     }
 
     public function appointmentStartsAt(): Carbon

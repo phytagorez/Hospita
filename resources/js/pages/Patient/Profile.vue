@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { update } from '@/routes/patient';
 import { dateLabel, type Patient } from '@/types/clinic';
@@ -102,7 +103,8 @@ function submit() {
                 </h2>
                 <template v-if="!profile"
                     ><label class="field"
-                        >NIK<input
+                        ><span>NIK <RequiredMark /></span
+                        ><input
                             v-model="form.nik"
                             inputmode="numeric"
                             pattern="[0-9]{16}"
@@ -112,15 +114,14 @@ function submit() {
                     /></label>
                     <div class="grid gap-5 @min-[26rem]/profile:grid-cols-2">
                         <label class="field"
-                            >Tanggal lahir<input
+                            ><span>Tanggal lahir <RequiredMark /></span
+                            ><input
                                 v-model="form.birth_date"
                                 type="date"
                                 required /></label
                         ><label class="field"
-                            >Jenis kelamin<select
-                                v-model="form.gender"
-                                required
-                            >
+                            ><span>Jenis kelamin <RequiredMark /></span
+                            ><select v-model="form.gender" required>
                                 <option value="" disabled>
                                     Pilih jenis kelamin
                                 </option>
@@ -142,13 +143,15 @@ function submit() {
                         </select></label
                     ></template
                 ><label class="field"
-                    >Nomor WhatsApp<input
+                    ><span>Nomor WhatsApp <RequiredMark /></span
+                    ><input
                         v-model="form.phone"
                         type="tel"
                         required
                         placeholder="081234567890" /></label
                 ><label class="field"
-                    >Alamat lengkap<textarea
+                    ><span>Alamat lengkap <RequiredMark /></span
+                    ><textarea
                         v-model="form.address"
                         rows="3"
                         required

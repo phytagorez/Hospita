@@ -45,7 +45,7 @@ class ClinicController extends Controller
             'stats' => ['total' => $today->count(), 'online' => $today->where('booking_type', 'online')->count(),
                 'waiting' => $today->whereIn('status', ['waiting', 'examining'])->count(),
                 'walk_in' => $today->where('booking_type', 'walk_in')->count(), 'completed' => $today->where('status', 'completed')->count()],
-            'reservations' => (clone $query)->whereDate('reservation_date', '>=', today())->whereIn('status', ['booked', 'waiting', 'examining', 'skipped'])->orderBy('reservation_date')->orderBy('queue_number')->orderBy('id')->limit(20)->get(),
+            'reservations' => (clone $query)->pending()->orderBy('reservation_date')->orderBy('queue_number')->orderBy('id')->limit(20)->get(),
             'monitor' => $this->monitor(), 'week' => $admin ? $this->weeklyReservationCounts() : [],
             'adminOverview' => $admin ? [
                 'schedules' => DoctorSchedule::with('doctor.polyclinic')

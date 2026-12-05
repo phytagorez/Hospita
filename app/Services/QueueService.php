@@ -40,10 +40,11 @@ class QueueService
             DoctorSchedule::whereKey($reservation->schedule_id)->lockForUpdate()->firstOrFail();
             $reservation = Reservation::lockForUpdate()->findOrFail($reservation->id);
             $allowed = ['booked' => ['waiting'], 'waiting' => ['examining', 'skipped'], 'examining' => ['completed'], 'skipped' => ['waiting']];
-            if (! $reservation->reservation_date->isToday() || ! in_array($status, $allowed[$reservation->status] ?? [], true)) {
+            $currentStatus = $reservation->getRawOriginal('status');
+            if (! $reservation->reservation_date->isToday() || ! in_array($status, $allowed[$currentStatus] ?? [], true)) {
                 throw ValidationException::withMessages(['status' => 'Perubahan status tidak valid atau kunjungan bukan hari ini.']);
             }
-            if (($reservation->status === 'booked' || $status === 'completed') && ($block = $this->actionBlock($reservation)) !== null) {
+            if (($currentStatus === 'booked' || $status === 'completed') && ($block = $this->actionBlock($reservation)) !== null) {
                 throw ValidationException::withMessages(['status' => $block]);
             }
             if ($status === 'examining' && $reservation->booking_type === 'online' && $reservation->appointmentStartsAt()->isFuture()) {
@@ -52,13 +53,13 @@ class QueueService
             if ($status === 'examining' && Reservation::where('schedule_id', $reservation->schedule_id)->whereDate('reservation_date', today())->where('status', 'examining')->exists()) {
                 throw ValidationException::withMessages(['status' => 'Selesaikan pasien yang sedang diperiksa pada sesi ini terlebih dahulu.']);
             }
-            $reservation->update(['status' => $status, ...($reservation->status === 'booked' ? ['checked_in_at' => now()] : [])]);
+            $reservation->update(['status' => $status, ...($currentStatus === 'booked' ? ['checked_in_at' => now()] : [])]);
         }, 5);
     }
 
     public function actionBlock(Reservation $reservation): ?string
     {
-        if ($reservation->status === 'booked') {
+        if ($reservation->getRawOriginal('status') === 'booked') {
             $start = $reservation->appointmentStartsAt();
             $end = $reservation->checkInClosesAt();
 

@@ -2,12 +2,14 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { router, useForm, usePoll } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import { create, store } from '@/routes/reservations';
 import { dateLabel, money, type Schedule } from '@/types/clinic';
 
 const props = defineProps<{
     scheduleId: number;
+    requestedScheduleUnavailable: boolean;
     date: string;
     schedules: Schedule[];
     sessionsEnded: boolean;
@@ -22,33 +24,32 @@ const form = useForm({
     complaint: '',
 });
 const loading = ref(false);
-const doctors = computed(() => [
-    ...new Map(
-        props.schedules.map(({ doctor }) => [doctor.id, doctor]),
-    ).values(),
-]);
-const initialDoctor = () =>
-    props.schedules.find(({ id }) => id === props.scheduleId)?.doctor_id ??
-    (doctors.value.length === 1 ? doctors.value[0]?.id : undefined) ??
-    '';
-const doctorId = ref<number | ''>(initialDoctor());
-const slots = computed(() =>
-    props.schedules
-        .filter((session) => session.doctor_id === doctorId.value)
-        .flatMap((session) =>
-            (session.available_slots ?? []).map((time) => ({
-                time,
-                session,
-                key: session.id + '-' + time,
-            })),
-        ),
+function initialSessionId(): number | '' {
+    if (props.requestedScheduleUnavailable) return '';
+    if (props.scheduleId) {
+        return props.schedules.some(({ id }) => id === props.scheduleId)
+            ? props.scheduleId
+            : '';
+    }
+
+    return props.schedules.length === 1 ? props.schedules[0].id : '';
+}
+
+const sessionId = ref<number | ''>(initialSessionId());
+const session = computed(() =>
+    props.schedules.find(({ id }) => id === sessionId.value),
 );
-const selected = computed(() =>
-    slots.value.find(
-        ({ time, session }) =>
-            time === form.appointment_time && session.id === form.schedule_id,
-    ),
-);
+const slots = computed(() => session.value?.available_slots ?? []);
+const selected = computed(() => {
+    const currentSession = session.value;
+    const time = form.appointment_time;
+
+    return currentSession &&
+        currentSession.id === form.schedule_id &&
+        slots.value.includes(time)
+        ? { session: currentSession, time }
+        : undefined;
+});
 
 function clearSlot() {
     form.schedule_id = 0;
@@ -56,20 +57,23 @@ function clearSlot() {
 }
 
 watch(
-    () => [props.date, props.scheduleId] as const,
-    ([date, scheduleId], previous) => {
+    () =>
+        [
+            props.date,
+            props.scheduleId,
+            props.requestedScheduleUnavailable,
+        ] as const,
+    ([date]) => {
         form.reservation_date = date;
         clearSlot();
-        if (
-            (date === previous[0] && scheduleId !== previous[1]) ||
-            !doctors.value.some(({ id }) => id === doctorId.value)
-        ) {
-            doctorId.value = initialDoctor();
-        }
+        sessionId.value = initialSessionId();
     },
 );
 watch(selected, (slot) => {
     if (!slot) clearSlot();
+});
+watch(session, (availableSession) => {
+    if (!availableSession) sessionId.value = '';
 });
 
 function changeDate(date: string) {
@@ -140,6 +144,7 @@ function submit() {
                 <DatePicker
                     :model-value="form.reservation_date"
                     label="Tanggal kunjungan"
+                    required
                     :min="today"
                     :max="maxDate"
                     inline
@@ -147,26 +152,33 @@ function submit() {
                 />
                 <div class="min-w-0 space-y-5">
                     <label class="field">
-                        Dokter
+                        <span>Sesi praktik <RequiredMark /></span>
                         <select
-                            v-model="doctorId"
-                            :disabled="loading || !doctors.length"
+                            v-model="sessionId"
+                            :disabled="loading || !schedules.length"
+                            required
                             @change="clearSlot"
                         >
-                            <option value="" disabled>Pilih dokter</option>
+                            <option value="" disabled>
+                                Pilih dokter dan sesi
+                            </option>
                             <option
-                                v-for="doctor in doctors"
-                                :key="doctor.id"
-                                :value="doctor.id"
+                                v-for="item in schedules"
+                                :key="item.id"
+                                :value="item.id"
                             >
-                                {{ doctor.name }} · Poli
-                                {{ doctor.polyclinic.name }}
+                                {{ item.doctor.name }} ·
+                                {{ item.doctor.polyclinic.name }} ·
+                                {{ item.start_time.slice(0, 5) }}–{{
+                                    item.end_time.slice(0, 5)
+                                }}
+                                WIB
                             </option>
                         </select>
                     </label>
                     <fieldset class="min-w-0" :aria-busy="loading">
                         <legend class="mb-2 text-sm font-semibold">
-                            Jam kunjungan (WIB)
+                            Jam kunjungan (WIB) <RequiredMark />
                         </legend>
                         <p
                             v-if="loading"
@@ -176,7 +188,7 @@ function submit() {
                             Memuat jadwal.
                         </p>
                         <p
-                            v-else-if="!doctors.length"
+                            v-else-if="!schedules.length"
                             class="text-sm text-slate-600 dark:text-slate-300"
                         >
                             {{
@@ -186,38 +198,43 @@ function submit() {
                             }}
                         </p>
                         <p
-                            v-else-if="!doctorId"
+                            v-else-if="!session"
                             class="text-sm text-slate-600 dark:text-slate-300"
                         >
-                            Pilih dokter untuk melihat jam yang tersedia.
+                            {{
+                                requestedScheduleUnavailable
+                                    ? 'Sesi yang dipilih sudah tidak tersedia. Pilih sesi lain.'
+                                    : 'Pilih sesi praktik untuk melihat jam yang tersedia.'
+                            }}
                         </p>
                         <p
                             v-else-if="!slots.length"
                             class="text-sm text-slate-600 dark:text-slate-300"
                         >
-                            Semua jam dokter ini sudah terisi. Pilih dokter atau
-                            tanggal lain.
+                            Semua jam pada sesi ini sudah terisi. Pilih sesi
+                            atau tanggal lain.
                         </p>
                         <div
                             v-else
                             class="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2 overflow-y-auto p-1"
                         >
                             <label
-                                v-for="slot in slots"
-                                :key="slot.key"
+                                v-for="time in slots"
+                                :key="time"
                                 class="grid min-h-11 cursor-pointer place-items-center rounded-lg border border-slate-200 text-sm font-medium text-slate-800 tabular-nums transition-colors hover:border-slate-400 has-[:checked]:border-blue-700 has-[:checked]:bg-blue-700 has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-600 dark:border-slate-700 dark:text-slate-100"
                             >
                                 <input
                                     type="radio"
                                     name="appointment"
                                     class="sr-only"
-                                    :checked="selected?.key === slot.key"
+                                    :checked="selected?.time === time"
+                                    required
                                     @change="
-                                        form.schedule_id = slot.session.id;
-                                        form.appointment_time = slot.time;
+                                        form.schedule_id = session?.id ?? 0;
+                                        form.appointment_time = time;
                                     "
                                 />
-                                {{ slot.time }}
+                                {{ time }}
                             </label>
                         </div>
                     </fieldset>
@@ -256,7 +273,7 @@ function submit() {
                     </p>
                 </div>
                 <label class="field">
-                    Keluhan awal
+                    <span>Keluhan awal <RequiredMark /></span>
                     <textarea
                         v-model="form.complaint"
                         rows="3"

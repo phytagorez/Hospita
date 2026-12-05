@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { Link, useForm, usePoll } from '@inertiajs/vue3';
 import { show as viewReservation } from '@/routes/reservations';
 import ClinicIcon from '@/components/ClinicIcon.vue';
+import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { update } from '@/routes/admin/queue';
@@ -250,6 +251,7 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     aria-label="Filter status antrean"
                 >
                     <option value="">Semua status</option>
+                    <option value="no_show">Tidak hadir</option>
                     <option value="booked">Dipesan</option>
                     <option value="waiting">Menunggu</option>
                     <option value="examining">Diperiksa</option>
@@ -329,53 +331,58 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 >
             </div>
             <label v-if="registered" class="field"
-                >Nomor RM atau NIK<input
+                ><span>Nomor RM atau NIK <RequiredMark /></span
+                ><input
                     v-model="walk.patient_identifier"
                     required
                     placeholder="Masukkan No. RM / 16 digit NIK" /></label
             ><template v-else
                 ><div class="clinic-grid gap-5 [--clinic-column-min:17rem]">
                     <label class="field"
-                        >Nama lengkap<input
+                        ><span>Nama lengkap <RequiredMark /></span
+                        ><input
                             v-model="walk.name"
                             required
                             maxlength="150" /></label
                     ><label class="field"
-                        >NIK<input
+                        ><span>NIK <RequiredMark /></span
+                        ><input
                             v-model="walk.nik"
                             inputmode="numeric"
                             pattern="[0-9]{16}"
                             maxlength="16"
                             required /></label
                     ><label class="field"
-                        >Tanggal lahir<input
+                        ><span>Tanggal lahir <RequiredMark /></span
+                        ><input
                             v-model="walk.birth_date"
                             type="date"
                             :max="today"
                             required /></label
                     ><label class="field"
-                        >Jenis kelamin<select v-model="walk.gender" required>
+                        ><span>Jenis kelamin <RequiredMark /></span
+                        ><select v-model="walk.gender" required>
                             <option value="" disabled>Pilih</option>
                             <option value="male">Laki-laki</option>
                             <option value="female">Perempuan</option>
                         </select></label
                     ><label class="field"
-                        >Nomor WhatsApp<input
+                        ><span>Nomor WhatsApp <RequiredMark /></span
+                        ><input
                             v-model="walk.phone"
                             type="tel"
                             required /></label
                     ><label class="field"
-                        >Alamat<input
+                        ><span>Alamat <RequiredMark /></span
+                        ><input
                             v-model="walk.address"
                             minlength="5"
                             maxlength="1000"
                             required
                     /></label></div></template
             ><label class="field"
-                >Sesi praktik hari ini<select
-                    v-model="walk.schedule_id"
-                    required
-                >
+                ><span>Sesi praktik hari ini <RequiredMark /></span
+                ><select v-model="walk.schedule_id" required>
                     <option value="" disabled>Pilih dokter</option>
                     <option
                         v-for="schedule in schedules.filter((s) => s.is_active)"
@@ -390,7 +397,8 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     </option>
                 </select></label
             ><label class="field"
-                >Keluhan awal<textarea
+                ><span>Keluhan awal <RequiredMark /></span
+                ><textarea
                     v-model="walk.complaint"
                     required
                     minlength="5"
