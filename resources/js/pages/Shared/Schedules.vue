@@ -49,10 +49,7 @@ watch(
 usePoll(15000, { only: ['schedules', 'activeReservation'] });
 </script>
 <template>
-    <ClinicLayout
-        title="Jadwal dokter"
-        description="Cari jadwal dokter hingga 7 hari ke depan."
-    >
+    <ClinicLayout title="Jadwal dokter">
         <aside
             v-if="activeReservation"
             role="status"

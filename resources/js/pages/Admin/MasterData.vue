@@ -43,12 +43,22 @@ function editPoli(item: Polyclinic) {
         is_active: item.is_active,
     });
 }
+function doctorLicenseNumber(value: string): string {
+    const number = value.trim();
+
+    return /(?:^|[-_\s])(?:demo|dummy|contoh|sample|test)(?:$|[-_\s])/i.test(
+        number,
+    )
+        ? ''
+        : number;
+}
+
 function editDoctor(item: Doctor) {
     showDoctor.value = true;
     doctorId.value = item.id;
     Object.assign(doctor, {
         name: item.name,
-        sip_number: item.sip_number,
+        sip_number: doctorLicenseNumber(item.sip_number),
         polyclinic_id: item.polyclinic_id,
         photo: item.photo ?? '',
         is_active: item.is_active,
@@ -100,10 +110,7 @@ async function remove(entity: string, id: number) {
 }
 </script>
 <template>
-    <ClinicLayout
-        title="Poliklinik & dokter"
-        description="Atur layanan, tarif, dan data dokter."
-    >
+    <ClinicLayout title="Poliklinik & dokter">
         <div
             class="mb-4 flex flex-wrap gap-2"
             role="group"
@@ -208,67 +215,80 @@ async function remove(entity: string, id: number) {
                 tabindex="0"
                 aria-label="Daftar poliklinik"
             >
-                <table class="w-full">
-                    <thead>
-                        <tr>
-                            <th>Poliklinik</th>
-                            <th>Ruang / tarif</th>
-                            <th>Aksi</th>
+                <table role="table" class="w-full">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader">Poliklinik</th>
+                            <th role="columnheader">Ruang / tarif</th>
+                            <th role="columnheader">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr v-for="item in polyclinics" :key="item.id">
-                            <td>
-                                <div class="flex items-center gap-3">
-                                    <span class="polyclinic-icon size-9">
-                                        <PolyclinicIcon
-                                            :name="item.name"
-                                            :size="18"
-                                        />
-                                    </span>
-                                    <div>
-                                        <strong class="font-semibold">{{
-                                            item.name
-                                        }}</strong>
-                                        <p
-                                            class="mt-1 text-xs text-slate-500 dark:text-slate-400"
-                                        >
-                                            {{ item.code }} &middot;
-                                            {{
-                                                item.is_active
-                                                    ? 'Aktif'
-                                                    : 'Nonaktif'
-                                            }}
-                                        </p>
+                    <tbody role="rowgroup">
+                        <tr
+                            role="row"
+                            v-for="item in polyclinics"
+                            :key="item.id"
+                        >
+                            <td role="cell" data-label="Poliklinik">
+                                <div class="table-cell-value">
+                                    <div class="flex items-center gap-3">
+                                        <span class="polyclinic-icon size-9">
+                                            <PolyclinicIcon
+                                                :name="item.name"
+                                                :size="18"
+                                            />
+                                        </span>
+                                        <div>
+                                            <strong class="font-semibold">{{
+                                                item.name
+                                            }}</strong>
+                                            <p
+                                                class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                                            >
+                                                {{ item.code }} &middot;
+                                                {{
+                                                    item.is_active
+                                                        ? 'Aktif'
+                                                        : 'Nonaktif'
+                                                }}
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
-                            <td>
-                                {{ item.room_location }}
-                                <p class="mt-1 text-xs text-slate-400">
-                                    {{ money(item.base_admin_fee) }}
-                                </p>
+                            <td role="cell" data-label="Ruang / tarif">
+                                <div class="table-cell-value">
+                                    {{ item.room_location }}
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        {{ money(item.base_admin_fee) }}
+                                    </p>
+                                </div>
                             </td>
-                            <td>
-                                <div
-                                    class="flex flex-wrap gap-x-3 gap-y-2 text-xs font-medium"
-                                >
-                                    <button
-                                        class="text-blue-700 dark:text-blue-400"
-                                        @click="editPoli(item)"
+                            <td role="cell" data-label="Aksi">
+                                <div class="table-cell-value">
+                                    <div
+                                        class="flex flex-wrap gap-x-3 gap-y-2 text-xs font-medium"
                                     >
-                                        Edit</button
-                                    ><button
-                                        class="text-rose-600"
-                                        @click="remove('polyclinics', item.id)"
-                                    >
-                                        Hapus
-                                    </button>
+                                        <button
+                                            class="text-blue-700 dark:text-blue-400"
+                                            @click="editPoli(item)"
+                                        >
+                                            Edit</button
+                                        ><button
+                                            class="text-rose-600"
+                                            @click="
+                                                remove('polyclinics', item.id)
+                                            "
+                                        >
+                                            Hapus
+                                        </button>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
-                        <tr v-if="!polyclinics.length">
+                        <tr role="row" v-if="!polyclinics.length">
                             <td
+                                role="cell"
                                 colspan="3"
                                 class="py-8 text-center text-slate-400"
                             >
@@ -366,50 +386,65 @@ async function remove(entity: string, id: number) {
                 tabindex="0"
                 aria-label="Daftar dokter"
             >
-                <table class="w-full">
-                    <thead>
-                        <tr>
-                            <th>Dokter</th>
-                            <th>Poli / status</th>
-                            <th>Aksi</th>
+                <table role="table" class="w-full">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader">Dokter</th>
+                            <th role="columnheader">Poli / status</th>
+                            <th role="columnheader">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr v-for="item in doctors" :key="item.id">
-                            <td>
-                                <strong class="font-medium">{{
-                                    item.name
-                                }}</strong>
-                                <p class="mt-1 text-xs text-slate-400">
-                                    {{ item.sip_number }}
-                                </p>
+                    <tbody role="rowgroup">
+                        <tr role="row" v-for="item in doctors" :key="item.id">
+                            <td role="cell" data-label="Dokter">
+                                <div class="table-cell-value">
+                                    <strong class="font-medium">{{
+                                        item.name
+                                    }}</strong>
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        {{
+                                            doctorLicenseNumber(
+                                                item.sip_number,
+                                            ) || 'Nomor SIP belum diisi'
+                                        }}
+                                    </p>
+                                </div>
                             </td>
-                            <td>
-                                {{ item.polyclinic.name }}
-                                <p class="mt-1 text-xs text-slate-400">
-                                    {{ item.is_active ? 'Aktif' : 'Nonaktif' }}
-                                </p>
+                            <td role="cell" data-label="Poli / status">
+                                <div class="table-cell-value">
+                                    {{ item.polyclinic.name }}
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        {{
+                                            item.is_active
+                                                ? 'Aktif'
+                                                : 'Nonaktif'
+                                        }}
+                                    </p>
+                                </div>
                             </td>
-                            <td>
-                                <div
-                                    class="flex flex-wrap gap-x-3 gap-y-2 text-xs font-medium"
-                                >
-                                    <button
-                                        class="text-blue-700 dark:text-blue-400"
-                                        @click="editDoctor(item)"
+                            <td role="cell" data-label="Aksi">
+                                <div class="table-cell-value">
+                                    <div
+                                        class="flex flex-wrap gap-x-3 gap-y-2 text-xs font-medium"
                                     >
-                                        Edit</button
-                                    ><button
-                                        class="text-rose-600"
-                                        @click="remove('doctors', item.id)"
-                                    >
-                                        Hapus
-                                    </button>
+                                        <button
+                                            class="text-blue-700 dark:text-blue-400"
+                                            @click="editDoctor(item)"
+                                        >
+                                            Edit</button
+                                        ><button
+                                            class="text-rose-600"
+                                            @click="remove('doctors', item.id)"
+                                        >
+                                            Hapus
+                                        </button>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
-                        <tr v-if="!doctors.length">
+                        <tr role="row" v-if="!doctors.length">
                             <td
+                                role="cell"
                                 colspan="3"
                                 class="py-8 text-center text-slate-400"
                             >

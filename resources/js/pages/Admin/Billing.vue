@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Link, router, useForm } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import DatePicker from '@/components/DatePicker.vue';
 import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
@@ -31,10 +31,7 @@ function submit() {
 }
 </script>
 <template>
-    <ClinicLayout
-        title="Kasir administrasi"
-        description="Verifikasi dan catat pembayaran setelah pemeriksaan."
-    >
+    <ClinicLayout title="Kasir administrasi">
         <div class="clinic-grid mb-7 gap-5 [--clinic-column-min:12rem]">
             <div class="card">
                 <p class="text-xs text-slate-500">
@@ -145,60 +142,77 @@ function submit() {
             tabindex="0"
             aria-label="Transaksi administrasi"
         >
-            <table class="w-full">
-                <thead>
-                    <tr>
-                        <th>Pasien / booking</th>
-                        <th>Dokter</th>
-                        <th>Administrasi</th>
-                        <th>Pembayaran</th>
-                        <th>Aksi</th>
+            <table role="table" class="w-full">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader">Pasien / booking</th>
+                        <th role="columnheader">Dokter</th>
+                        <th role="columnheader">Administrasi</th>
+                        <th role="columnheader">Pembayaran</th>
+                        <th role="columnheader">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr v-for="item in reservations" :key="item.id">
-                        <td>
-                            {{ item.patient.user.name }}
-                            <p
-                                class="mt-1 font-mono text-[10px] text-slate-400"
-                            >
-                                {{ item.booking_code }}
-                            </p>
+                <tbody role="rowgroup">
+                    <tr role="row" v-for="item in reservations" :key="item.id">
+                        <td role="cell" data-label="Pasien / booking">
+                            <div class="table-cell-value">
+                                {{ item.patient.user.name }}
+                                <p
+                                    class="mt-1 font-mono text-[10px] text-slate-400"
+                                >
+                                    {{ item.booking_code }}
+                                </p>
+                            </div>
                         </td>
-                        <td>{{ item.schedule.doctor.name }}</td>
-                        <td>{{ money(item.admin_fee) }}</td>
-                        <td>
-                            <span
-                                v-if="item.transaction"
-                                class="text-blue-700 dark:text-blue-400"
-                                >Lunas ·
-                                {{ money(item.transaction.total_amount) }}</span
-                            ><span
-                                v-else
-                                class="text-amber-700 dark:text-amber-400"
-                                >Belum dibayar</span
-                            >
+                        <td role="cell" data-label="Dokter">
+                            <div class="table-cell-value">
+                                {{ item.schedule.doctor.name }}
+                            </div>
                         </td>
-                        <td>
-                            <Link
-                                v-if="item.transaction"
-                                :href="receipt(item.id)"
-                                class="text-xs font-semibold text-blue-700 dark:text-blue-400"
-                                >Cetak nota</Link
-                            ><button
-                                v-else
-                                class="btn-secondary text-xs"
-                                @click="
-                                    selected = item;
-                                    verified = false;
-                                "
-                            >
-                                Input pembayaran
-                            </button>
+                        <td role="cell" data-label="Administrasi">
+                            <div class="table-cell-value">
+                                {{ money(item.admin_fee) }}
+                            </div>
+                        </td>
+                        <td role="cell" data-label="Pembayaran">
+                            <div class="table-cell-value">
+                                <span
+                                    v-if="item.transaction"
+                                    class="text-blue-700 dark:text-blue-400"
+                                    >Lunas ·
+                                    {{
+                                        money(item.transaction.total_amount)
+                                    }}</span
+                                ><span
+                                    v-else
+                                    class="text-amber-700 dark:text-amber-400"
+                                    >Belum dibayar</span
+                                >
+                            </div>
+                        </td>
+                        <td role="cell" data-label="Aksi">
+                            <div class="table-cell-value">
+                                <a
+                                    v-if="item.transaction"
+                                    :href="receipt.url(item.id)"
+                                    class="inline-flex min-h-9 items-center text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                                    >Lihat nota</a
+                                ><button
+                                    v-else
+                                    class="btn-secondary text-xs"
+                                    @click="
+                                        selected = item;
+                                        verified = false;
+                                    "
+                                >
+                                    Input pembayaran
+                                </button>
+                            </div>
                         </td>
                     </tr>
-                    <tr v-if="!reservations.length">
+                    <tr role="row" v-if="!reservations.length">
                         <td
+                            role="cell"
                             colspan="5"
                             class="py-12 text-center text-slate-400"
                         >

@@ -7,10 +7,7 @@ function print() {
 }
 </script>
 <template>
-    <ClinicLayout
-        title="Nota administrasi"
-        description="Bukti pembayaran administrasi dan konsultasi klinik."
-    >
+    <ClinicLayout title="Nota administrasi">
         <article
             v-if="reservation.transaction"
             class="card mx-auto max-w-2xl p-8 sm:p-12"

@@ -164,6 +164,17 @@ test('practice management shows only the requested day and defaults to today', f
         ->assertInertia(fn (Assert $page) => $page->where('selectedDay', 1)->has('schedules', 1)->where('schedules.0.id', $monday->id));
     $this->get(route('admin.master.schedules', ['day' => 0]))
         ->assertInertia(fn (Assert $page) => $page->where('selectedDay', 0)->has('schedules', 1)->where('schedules.0.id', $sunday->id));
+
+    $this->get(route('admin.master.schedules', ['date' => '2026-11-22']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('selectedDate', '2026-11-22')
+            ->where('selectedDay', 0)
+            ->has('schedules', 1)
+            ->where('schedules.0.id', $sunday->id));
+
+    $this->from(route('admin.master.schedules'))
+        ->get(route('admin.master.schedules', ['date' => '2026-02-31']))
+        ->assertSessionHasErrors('date');
 });
 
 test('the booking window includes the seventh day and excludes later dates', function () {

@@ -33,10 +33,7 @@ const props = defineProps<{
 const filters = reactive({ ...props.filters });
 </script>
 <template>
-    <ClinicLayout
-        title="Laporan kunjungan & pendapatan"
-        description="Lihat kunjungan dan pembayaran pada periode yang dipilih."
-    >
+    <ClinicLayout title="Laporan kunjungan & pendapatan">
         <form
             class="card mb-7 flex flex-wrap items-end gap-4"
             @submit.prevent="
@@ -125,26 +122,44 @@ const filters = reactive({ ...props.filters });
                 tabindex="0"
                 aria-label="Tabel laporan"
             >
-                <table class="w-full">
-                    <thead>
-                        <tr>
-                            <th>Dokter / poli</th>
-                            <th>Kunjungan</th>
-                            <th>Selesai</th>
-                            <th>Pendapatan</th>
+                <table role="table" class="w-full">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader">Dokter / poli</th>
+                            <th role="columnheader">Kunjungan</th>
+                            <th role="columnheader">Selesai</th>
+                            <th role="columnheader">Pendapatan</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr v-for="doctor in doctorSummary" :key="doctor.name">
-                            <td>
-                                {{ doctor.name }}
-                                <p class="mt-1 text-xs text-slate-400">
-                                    {{ doctor.polyclinic }}
-                                </p>
+                    <tbody role="rowgroup">
+                        <tr
+                            role="row"
+                            v-for="doctor in doctorSummary"
+                            :key="doctor.name"
+                        >
+                            <td role="cell" data-label="Dokter / poli">
+                                <div class="table-cell-value">
+                                    {{ doctor.name }}
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        {{ doctor.polyclinic }}
+                                    </p>
+                                </div>
                             </td>
-                            <td>{{ doctor.visits }}</td>
-                            <td>{{ doctor.completed }}</td>
-                            <td>{{ money(doctor.revenue) }}</td>
+                            <td role="cell" data-label="Kunjungan">
+                                <div class="table-cell-value">
+                                    {{ doctor.visits }}
+                                </div>
+                            </td>
+                            <td role="cell" data-label="Selesai">
+                                <div class="table-cell-value">
+                                    {{ doctor.completed }}
+                                </div>
+                            </td>
+                            <td role="cell" data-label="Pendapatan">
+                                <div class="table-cell-value">
+                                    {{ money(doctor.revenue) }}
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </table>

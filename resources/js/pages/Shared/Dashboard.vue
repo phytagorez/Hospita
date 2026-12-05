@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, usePoll } from '@inertiajs/vue3';
+import ClinicIcon from '@/components/ClinicIcon.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import ReservationTable from '@/components/ReservationTable.vue';
 import AdminDashboard from '@/components/AdminDashboard.vue';
@@ -25,7 +26,6 @@ defineProps<{
     adminOverview: {
         schedules: Schedule[];
         services: { name: string; count: number }[];
-        date: string;
     } | null;
 }>();
 usePoll(10000, {
@@ -33,14 +33,7 @@ usePoll(10000, {
 });
 </script>
 <template>
-    <ClinicLayout
-        title="Dashboard"
-        :description="
-            $page.props.auth.user?.role === 'admin'
-                ? 'Ringkasan kunjungan dan jadwal praktik hari ini.'
-                : 'Lihat reservasi Anda dan nomor antrean yang sedang dipanggil.'
-        "
-    >
+    <ClinicLayout title="Dashboard">
         <AdminDashboard
             v-if="$page.props.auth.user?.role === 'admin' && adminOverview"
             :stats="stats"
@@ -50,21 +43,6 @@ usePoll(10000, {
             :overview="adminOverview"
         />
         <template v-else>
-            <div class="mb-4 flex flex-wrap justify-end gap-3">
-                <Link
-                    :href="
-                        $page.props.auth.user?.role === 'admin'
-                            ? queue()
-                            : schedules()
-                    "
-                    class="btn"
-                    >{{
-                        $page.props.auth.user?.role === 'admin'
-                            ? 'Buka meja antrean'
-                            : 'Buat janji baru'
-                    }}</Link
-                >
-            </div>
             <div
                 class="mb-5 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
             >
@@ -113,11 +91,11 @@ usePoll(10000, {
                     </p>
                 </div>
             </div>
-            <section class="mb-6 rounded-xl bg-blue-900 p-5 text-white">
+            <section class="clinic-highlight mb-6 rounded-xl p-5">
                 <div class="flex items-center justify-between">
                     <h2 class="font-semibold">Sedang diperiksa</h2>
                     <span
-                        class="rounded-full border border-white/20 px-2 py-1 text-[10px] tracking-widest"
+                        class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-blue-800 dark:bg-blue-400/15 dark:text-blue-200"
                         >Antrean saat ini</span
                     >
                 </div>
@@ -128,20 +106,25 @@ usePoll(10000, {
                     <div
                         v-for="item in monitor"
                         :key="item.id"
-                        class="flex items-center gap-5 rounded-xl bg-white/10 p-4"
+                        class="flex min-w-0 items-center gap-4 rounded-lg border border-blue-100 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/60"
                     >
-                        <strong class="font-mono text-4xl">{{
-                            queueLabel(item.number)
-                        }}</strong>
+                        <strong
+                            class="font-mono text-4xl text-blue-700 dark:text-blue-300"
+                            >{{ queueLabel(item.number) }}</strong
+                        >
                         <div class="text-sm">
                             Poli {{ item.polyclinic
-                            }}<small class="mt-1 block text-blue-200"
+                            }}<small
+                                class="mt-1 block text-xs text-slate-600 dark:text-slate-300"
                                 >{{ item.doctor }} · {{ item.room }}</small
                             >
                         </div>
                     </div>
                 </div>
-                <p v-else class="mt-4 text-sm text-blue-100/70">
+                <p
+                    v-else
+                    class="mt-4 text-sm text-slate-600 dark:text-slate-300"
+                >
                     Belum ada pasien yang sedang dipanggil. Nomor akan muncul
                     setelah petugas memanggil pasien.
                 </p>
@@ -179,17 +162,42 @@ usePoll(10000, {
                     </div>
                 </div>
             </section>
-            <h2 class="mb-5 text-xl font-semibold">
-                {{
-                    $page.props.auth.user?.role === 'admin'
-                        ? 'Antrean aktif & reservasi mendatang'
-                        : 'Janji temu Anda'
-                }}
-            </h2>
-            <ReservationTable
-                :reservations="reservations"
-                :show-patient="$page.props.auth.user?.role === 'admin'"
-            />
+            <section aria-labelledby="dashboard-reservations">
+                <div
+                    class="mb-4 flex flex-wrap items-center justify-between gap-3"
+                >
+                    <h2
+                        id="dashboard-reservations"
+                        class="text-xl font-semibold"
+                    >
+                        {{
+                            $page.props.auth.user?.role === 'admin'
+                                ? 'Antrean aktif & reservasi mendatang'
+                                : 'Janji temu Anda'
+                        }}
+                    </h2>
+                    <Link
+                        v-if="$page.props.auth.user?.role === 'patient'"
+                        :href="schedules()"
+                        class="btn"
+                    >
+                        <ClinicIcon name="plus" :size="18" />
+                        Buat janji baru
+                    </Link>
+                    <Link
+                        v-else-if="$page.props.auth.user?.role === 'admin'"
+                        :href="queue()"
+                        class="btn"
+                    >
+                        <ClinicIcon name="users" :size="18" />
+                        Buka meja antrean
+                    </Link>
+                </div>
+                <ReservationTable
+                    :reservations="reservations"
+                    :show-patient="$page.props.auth.user?.role === 'admin'"
+                />
+            </section>
         </template>
     </ClinicLayout>
 </template>

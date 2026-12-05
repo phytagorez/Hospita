@@ -15,7 +15,9 @@ class ClinicController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('Public/Welcome', ['polyclinics' => Polyclinic::where('is_active', true)->orderBy('name')->get()]);
+        return Inertia::render('Public/Welcome', [
+            'polyclinics' => Polyclinic::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function schedules(Request $request): Response
@@ -56,7 +58,6 @@ class ClinicController extends Controller
                 'services' => $today->groupBy('schedule.doctor.polyclinic.id')
                     ->map(fn ($items) => ['name' => $items->first()->schedule->doctor->polyclinic->name, 'count' => $items->count()])
                     ->sortByDesc('count')->values(),
-                'date' => today()->translatedFormat('l, d F Y'),
             ] : null,
         ]);
     }

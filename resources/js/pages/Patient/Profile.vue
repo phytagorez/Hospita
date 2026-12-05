@@ -34,7 +34,7 @@ function submit() {
         :title="profile ? 'Profil pasien' : 'Lengkapi profil'"
         :description="
             profile
-                ? 'Perbarui kontak agar klinik dapat menghubungi Anda.'
+                ? undefined
                 : 'Identitas ini digunakan untuk penerbitan nomor rekam medis dan pendaftaran kunjungan.'
         "
     >
@@ -161,10 +161,6 @@ function submit() {
                 ><button class="btn self-start" :disabled="form.processing">
                     Simpan profil
                 </button>
-                <p v-if="profile" class="text-xs text-slate-400">
-                    Koreksi NIK dan tanggal lahir dapat dibantu oleh petugas
-                    klinik setelah verifikasi identitas.
-                </p>
             </form>
         </div>
     </ClinicLayout>

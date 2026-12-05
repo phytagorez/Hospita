@@ -6,7 +6,7 @@ import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { schedules } from '@/routes';
 import type { Polyclinic } from '@/types/clinic';
 
-defineProps<{ polyclinics: Polyclinic[] }>();
+defineProps<{ polyclinics: Pick<Polyclinic, 'id' | 'name'>[] }>();
 const steps = [
     {
         title: 'Masuk dan lengkapi profil',
@@ -108,17 +108,12 @@ const faqs = [
                 v-scroll-reveal
                 class="mb-5 flex flex-wrap items-end justify-between gap-3"
             >
-                <div>
-                    <h2
-                        id="layanan-title"
-                        class="text-3xl font-semibold tracking-tight"
-                    >
-                        Layanan poliklinik
-                    </h2>
-                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                        Pilih layanan untuk melihat jadwal dokter yang tersedia.
-                    </p>
-                </div>
+                <h2
+                    id="layanan-title"
+                    class="text-3xl font-semibold tracking-tight"
+                >
+                    Layanan poliklinik
+                </h2>
                 <Link
                     :href="schedules()"
                     class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 dark:text-blue-300"
@@ -135,20 +130,14 @@ const faqs = [
                     v-scroll-reveal
                     :key="poli.id"
                     :href="schedules({ query: { polyclinic: poli.id } })"
-                    class="card flex items-center gap-3 p-4 transition-colors hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-700 dark:hover:bg-blue-950"
+                    class="card flex items-center gap-3 p-4 transition-colors hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-700 dark:hover:bg-blue-400/10"
                 >
                     <span class="polyclinic-icon">
                         <PolyclinicIcon :name="poli.name" :size="23" />
                     </span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-sm font-semibold"
-                            >Poli {{ poli.name }}</span
-                        >
-                        <span
-                            class="mt-1 block text-xs text-slate-500 dark:text-slate-400"
-                            >{{ poli.room_location }}</span
-                        >
-                    </span>
+                    <span class="text-sm font-semibold"
+                        >Poli {{ poli.name }}</span
+                    >
                 </Link>
             </div>
             <p v-else v-scroll-reveal class="card text-sm text-slate-500">

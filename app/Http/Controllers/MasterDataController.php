@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
@@ -26,14 +27,21 @@ class MasterDataController extends Controller
 
     public function schedules(Request $request): Response
     {
-        $filters = $request->validate(['day' => ['nullable', 'integer', 'between:0,6']]);
-        $day = (int) ($filters['day'] ?? today()->dayOfWeek);
+        $filters = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'day' => ['nullable', 'integer', 'between:0,6'],
+        ]);
+        $today = today();
+        $date = isset($filters['date'])
+            ? Carbon::parse($filters['date'])
+            : $today->copy()->addDays(((int) ($filters['day'] ?? $today->dayOfWeek) - $today->dayOfWeek + 7) % 7);
 
         return Inertia::render('Admin/ScheduleManagement', [
-            'schedules' => DoctorSchedule::with('doctor.polyclinic')->where('day_of_week', $day)->orderBy('start_time')->get(),
+            'schedules' => DoctorSchedule::with('doctor.polyclinic')->where('day_of_week', $date->dayOfWeek)->orderBy('start_time')->get(),
             'doctors' => Doctor::with('polyclinic')->orderBy('name')->get(),
-            'today' => today()->toDateString(),
-            'selectedDay' => $day,
+            'today' => $today->toDateString(),
+            'selectedDate' => $date->toDateString(),
+            'selectedDay' => $date->dayOfWeek,
         ]);
     }
 

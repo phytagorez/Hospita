@@ -16,12 +16,12 @@ const form = useForm({ email: '', password: '', remember: false });
             class="mx-auto my-[clamp(0.75rem,3cqi,2.5rem)] grid max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm @min-[45rem]/content:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] dark:border-slate-800 dark:bg-slate-900"
         >
             <section
-                class="relative isolate hidden overflow-hidden bg-blue-950 @min-[45rem]/content:block"
+                class="relative isolate hidden overflow-hidden bg-blue-50 @min-[45rem]/content:block dark:bg-slate-800"
             >
                 <img
                     src="/images/consultation.jpg"
                     alt=""
-                    class="absolute inset-0 -z-20 h-full w-full object-cover opacity-80"
+                    class="absolute inset-0 h-full w-full object-cover"
                     fetchpriority="high"
                 />
             </section>

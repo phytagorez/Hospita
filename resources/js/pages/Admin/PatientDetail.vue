@@ -11,9 +11,7 @@ import {
 defineProps<{ patient: Patient; reservations: Pagination<Reservation> }>();
 </script>
 <template>
-    <ClinicLayout
-        title="Detail pasien"
-        description="Identitas dan riwayat kunjungan."
+    <ClinicLayout title="Detail pasien"
         ><div
             class="card mb-5 grid gap-4 text-sm @min-[27rem]/content:grid-cols-2 @min-[55rem]/content:grid-cols-3"
         >

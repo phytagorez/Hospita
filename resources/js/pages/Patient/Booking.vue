@@ -133,10 +133,7 @@ function submit() {
 </script>
 
 <template>
-    <ClinicLayout
-        title="Buat janji"
-        description="Pilih tanggal, dokter, dan jam kunjungan."
-    >
+    <ClinicLayout title="Buat janji">
         <form class="space-y-5" @submit.prevent="submit">
             <section
                 class="card grid items-start gap-6 @min-[48rem]/content:grid-cols-[minmax(16rem,0.85fr)_minmax(0,1.15fr)]"

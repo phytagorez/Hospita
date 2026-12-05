@@ -84,13 +84,11 @@ const sections = [
 <template>
     <ClinicLayout title="Kebijakan layanan" public-page>
         <div class="mx-auto max-w-4xl">
-            <header
-                class="mb-6 rounded-3xl bg-blue-950 px-6 py-8 text-white sm:px-9"
-            >
+            <header class="clinic-highlight mb-6 rounded-2xl px-6 py-8 sm:px-9">
                 <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
                     Kebijakan layanan Hospia
                 </h1>
-                <p class="mt-3 text-sm text-blue-100">
+                <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">
                     Informasi penggunaan portal, data pasien, dan aturan
                     kunjungan.
                 </p>

@@ -200,10 +200,7 @@ onBeforeUnmount(() => {
 usePoll(10000, { only: ['reservations', 'schedules'] });
 </script>
 <template>
-    <ClinicLayout
-        title="Meja antrean & check-in"
-        description="Catat kedatangan dan panggil pasien."
-    >
+    <ClinicLayout title="Meja antrean & check-in">
         <dl
             class="card mb-5 grid grid-cols-2 gap-x-4 gap-y-4 @min-[24rem]/content:grid-cols-3 @min-[50rem]/content:grid-cols-5"
             aria-label="Ringkasan antrean"
@@ -219,18 +216,67 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 </dd>
             </div>
         </dl>
-        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <h2 class="text-xl font-semibold">Daftar antrean hari ini</h2>
-                <p class="mt-1 text-xs text-slate-500">
-                    {{ visibleReservations.length }} dari
-                    {{ reservations.length }} antrean
-                </p>
+        <section class="card mb-4 space-y-4" aria-labelledby="queue-list-title">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 id="queue-list-title" class="text-lg font-semibold">
+                        Daftar antrean
+                    </h2>
+                    <p class="mt-1 text-xs text-slate-500">
+                        {{ visibleReservations.length }} dari
+                        {{ reservations.length }} antrean
+                    </p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <button
+                        type="button"
+                        class="btn-secondary !size-11 !p-0"
+                        :disabled="startingCamera"
+                        :aria-expanded="scanning"
+                        :aria-label="
+                            scanning
+                                ? 'Tutup kamera'
+                                : 'Pindai QR dengan kamera'
+                        "
+                        :title="
+                            scanning
+                                ? 'Tutup kamera'
+                                : 'Pindai QR dengan kamera'
+                        "
+                        @click="scanning ? stopScan() : scan()"
+                    >
+                        <ClinicIcon
+                            :name="scanning ? 'close' : 'camera'"
+                            :size="19"
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        class="btn !size-11 !p-0"
+                        :aria-expanded="showWalk"
+                        :aria-label="
+                            showWalk
+                                ? 'Tutup formulir walk-in'
+                                : 'Tambah pasien walk-in'
+                        "
+                        :title="
+                            showWalk
+                                ? 'Tutup formulir walk-in'
+                                : 'Tambah pasien walk-in'
+                        "
+                        @click="showWalk = !showWalk"
+                    >
+                        <ClinicIcon
+                            :name="showWalk ? 'close' : 'plus'"
+                            :size="19"
+                        />
+                    </button>
+                </div>
             </div>
             <div
-                class="flex w-full flex-[1_1_26rem] flex-wrap items-center justify-end gap-2"
+                class="grid gap-2 @min-[29rem]/content:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]"
             >
-                <div class="relative flex-[1_1_12rem]">
+                <div class="relative min-w-0">
                     <ClinicIcon
                         name="search"
                         :size="17"
@@ -247,7 +293,7 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                 </div>
                 <select
                     v-model="state"
-                    class="flex-[1_1_8rem]"
+                    class="min-w-0"
                     aria-label="Filter status antrean"
                 >
                     <option value="">Semua status</option>
@@ -259,47 +305,8 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     <option value="completed">Selesai</option>
                     <option value="cancelled">Dibatalkan</option>
                 </select>
-                <button
-                    type="button"
-                    class="btn-secondary !size-10 !p-0"
-                    :disabled="startingCamera"
-                    :aria-expanded="scanning"
-                    :aria-label="
-                        scanning ? 'Tutup kamera' : 'Pindai QR dengan kamera'
-                    "
-                    :title="
-                        scanning ? 'Tutup kamera' : 'Pindai QR dengan kamera'
-                    "
-                    @click="scanning ? stopScan() : scan()"
-                >
-                    <ClinicIcon
-                        :name="scanning ? 'close' : 'camera'"
-                        :size="19"
-                    />
-                </button>
-                <button
-                    type="button"
-                    class="btn !size-10 !p-0"
-                    :aria-expanded="showWalk"
-                    :aria-label="
-                        showWalk
-                            ? 'Tutup formulir walk-in'
-                            : 'Tambah pasien walk-in'
-                    "
-                    :title="
-                        showWalk
-                            ? 'Tutup formulir walk-in'
-                            : 'Tambah pasien walk-in'
-                    "
-                    @click="showWalk = !showWalk"
-                >
-                    <ClinicIcon
-                        :name="showWalk ? 'close' : 'plus'"
-                        :size="19"
-                    />
-                </button>
             </div>
-        </div>
+        </section>
         <video
             v-show="scanning"
             ref="video"
@@ -405,7 +412,10 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
                     maxlength="2000"
                     rows="2"
                 ></textarea></label
-            ><button class="btn self-start" :disabled="walk.processing">
+            ><button
+                class="btn min-h-11 @min-[29rem]/content:self-start"
+                :disabled="walk.processing"
+            >
                 Daftarkan & check-in pasien
             </button>
         </form>
@@ -416,117 +426,150 @@ usePoll(10000, { only: ['reservations', 'schedules'] });
             tabindex="0"
             aria-label="Daftar antrean"
         >
-            <table class="w-full">
-                <thead>
-                    <tr>
-                        <th>Nomor antrean</th>
-                        <th>Pasien</th>
-                        <th>Sesi dokter</th>
-                        <th class="!text-center">Jenis / status</th>
-                        <th>Aksi antrean</th>
+            <table role="table" class="w-full">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader">Nomor antrean</th>
+                        <th role="columnheader">Pasien</th>
+                        <th role="columnheader">Sesi dokter</th>
+                        <th role="columnheader" class="!text-center">
+                            Jenis / status
+                        </th>
+                        <th role="columnheader">Aksi antrean</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr v-for="item in visibleReservations" :key="item.id">
+                <tbody role="rowgroup">
+                    <tr
+                        role="row"
+                        v-for="item in visibleReservations"
+                        :key="item.id"
+                    >
                         <td
+                            role="cell"
+                            data-label="Nomor antrean"
                             class="font-mono text-xl font-semibold whitespace-nowrap text-blue-700 dark:text-blue-400"
                         >
-                            {{ queueLabel(item.queue_number) }}
-                        </td>
-                        <td>
-                            <strong class="font-medium">{{
-                                item.patient.user.name
-                            }}</strong>
-                            <p
-                                class="mt-1 font-mono text-xs text-slate-600 dark:text-slate-300"
-                            >
-                                {{ item.booking_code }}
-                            </p>
-                            <Link
-                                :href="viewReservation(item.id)"
-                                class="mt-1 block text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300"
-                            >
-                                Lihat arsip
-                            </Link>
-                        </td>
-                        <td>
-                            {{ item.schedule.doctor.name }}
-                            <p class="mt-1 text-xs text-slate-400">
-                                {{ item.schedule.doctor.polyclinic.name }} ·
-                                {{
-                                    (
-                                        item.appointment_time ??
-                                        item.schedule.start_time
-                                    ).slice(0, 5)
-                                }}
-                                WIB
-                            </p>
-                        </td>
-                        <td class="text-center">
-                            <StatusBadge :status="item.status" />
-                            <p class="mt-2 text-xs text-slate-400">
-                                {{
-                                    item.booking_type === 'online'
-                                        ? 'Online'
-                                        : 'Walk-in'
-                                }}
-                            </p>
-                        </td>
-                        <td>
-                            <div class="flex flex-wrap gap-2">
-                                <button
-                                    v-if="item.status === 'booked'"
-                                    class="btn-secondary text-xs"
-                                    :disabled="
-                                        transition.processing ||
-                                        !!item.action_block
-                                    "
-                                    @click="changeStatus(item.id, 'waiting')"
-                                >
-                                    Check-in</button
-                                ><button
-                                    v-if="item.status === 'waiting'"
-                                    class="btn text-xs"
-                                    :disabled="transition.processing"
-                                    @click="changeStatus(item.id, 'examining')"
-                                >
-                                    Panggil</button
-                                ><button
-                                    v-if="item.status === 'waiting'"
-                                    class="btn-secondary text-xs"
-                                    :disabled="transition.processing"
-                                    @click="changeStatus(item.id, 'skipped')"
-                                >
-                                    Lewati</button
-                                ><button
-                                    v-if="item.status === 'examining'"
-                                    class="btn text-xs"
-                                    :disabled="
-                                        transition.processing ||
-                                        !!item.action_block
-                                    "
-                                    @click="changeStatus(item.id, 'completed')"
-                                >
-                                    Selesai</button
-                                ><button
-                                    v-if="item.status === 'skipped'"
-                                    class="btn-secondary text-xs"
-                                    :disabled="transition.processing"
-                                    @click="changeStatus(item.id, 'waiting')"
-                                >
-                                    Antrekan kembali
-                                </button>
+                            <div class="table-cell-value">
+                                {{ queueLabel(item.queue_number) }}
                             </div>
-                            <p
-                                v-if="item.action_block"
-                                class="mt-2 max-w-52 text-xs text-slate-600 dark:text-slate-300"
-                            >
-                                {{ item.action_block }}
-                            </p>
+                        </td>
+                        <td role="cell" data-label="Pasien">
+                            <div class="table-cell-value">
+                                <strong class="font-medium">{{
+                                    item.patient.user.name
+                                }}</strong>
+                                <p
+                                    class="mt-1 font-mono text-xs text-slate-600 dark:text-slate-300"
+                                >
+                                    {{ item.booking_code }}
+                                </p>
+                                <Link
+                                    :href="viewReservation(item.id)"
+                                    class="mt-1 block text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300"
+                                >
+                                    Lihat arsip
+                                </Link>
+                            </div>
+                        </td>
+                        <td role="cell" data-label="Sesi dokter">
+                            <div class="table-cell-value">
+                                {{ item.schedule.doctor.name }}
+                                <p class="mt-1 text-xs text-slate-400">
+                                    {{ item.schedule.doctor.polyclinic.name }} ·
+                                    {{
+                                        (
+                                            item.appointment_time ??
+                                            item.schedule.start_time
+                                        ).slice(0, 5)
+                                    }}
+                                    WIB
+                                </p>
+                            </div>
+                        </td>
+                        <td
+                            role="cell"
+                            data-label="Jenis / status"
+                            class="text-center"
+                        >
+                            <div class="table-cell-value">
+                                <StatusBadge :status="item.status" />
+                                <p class="mt-2 text-xs text-slate-400">
+                                    {{
+                                        item.booking_type === 'online'
+                                            ? 'Online'
+                                            : 'Walk-in'
+                                    }}
+                                </p>
+                            </div>
+                        </td>
+                        <td role="cell" data-label="Aksi antrean">
+                            <div class="table-cell-value">
+                                <div class="flex flex-wrap gap-2">
+                                    <button
+                                        v-if="item.status === 'booked'"
+                                        class="btn-secondary text-xs"
+                                        :disabled="
+                                            transition.processing ||
+                                            !!item.action_block
+                                        "
+                                        @click="
+                                            changeStatus(item.id, 'waiting')
+                                        "
+                                    >
+                                        Check-in</button
+                                    ><button
+                                        v-if="item.status === 'waiting'"
+                                        class="btn text-xs"
+                                        :disabled="transition.processing"
+                                        @click="
+                                            changeStatus(item.id, 'examining')
+                                        "
+                                    >
+                                        Panggil</button
+                                    ><button
+                                        v-if="item.status === 'waiting'"
+                                        class="btn-secondary text-xs"
+                                        :disabled="transition.processing"
+                                        @click="
+                                            changeStatus(item.id, 'skipped')
+                                        "
+                                    >
+                                        Lewati</button
+                                    ><button
+                                        v-if="item.status === 'examining'"
+                                        class="btn text-xs"
+                                        :disabled="
+                                            transition.processing ||
+                                            !!item.action_block
+                                        "
+                                        @click="
+                                            changeStatus(item.id, 'completed')
+                                        "
+                                    >
+                                        Selesai</button
+                                    ><button
+                                        v-if="item.status === 'skipped'"
+                                        class="btn-secondary text-xs"
+                                        :disabled="transition.processing"
+                                        @click="
+                                            changeStatus(item.id, 'waiting')
+                                        "
+                                    >
+                                        Antrekan kembali
+                                    </button>
+                                </div>
+                                <p
+                                    v-if="item.action_block"
+                                    class="mt-2 max-w-52 text-xs text-slate-600 dark:text-slate-300"
+                                >
+                                    {{ item.action_block }}
+                                </p>
+                            </div>
                         </td>
                     </tr>
-                    <tr v-if="!visibleReservations.length">
+                    <tr role="row" v-if="!visibleReservations.length">
                         <td
+                            role="cell"
                             colspan="5"
                             class="py-12 text-center text-slate-400"
                         >

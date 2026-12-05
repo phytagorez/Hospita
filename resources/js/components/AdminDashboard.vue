@@ -29,7 +29,6 @@ const props = defineProps<{
     overview: {
         schedules: Schedule[];
         services: { name: string; count: number }[];
-        date: string;
     };
 }>();
 const cards = computed(() => [
@@ -86,9 +85,6 @@ const isClosed = (schedule: Schedule) =>
 </script>
 
 <template>
-    <div class="mb-4 flex justify-end">
-        <Link :href="queue()" class="btn">Buka meja antrean</Link>
-    </div>
     <div
         class="mb-6 grid gap-4 @min-[26rem]/content:grid-cols-2 @min-[53rem]/content:grid-cols-4"
     >
@@ -113,11 +109,12 @@ const isClosed = (schedule: Schedule) =>
     </div>
 
     <section v-scroll-reveal class="mb-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-semibold">Detail reservasi aktif</h2>
-            <span class="text-xs text-slate-600 dark:text-slate-400"
-                >Maksimal 20 reservasi terdekat</span
-            >
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-semibold">Reservasi aktif</h2>
+            <Link :href="queue()" class="btn">
+                <ClinicIcon name="users" :size="18" />
+                Buka meja antrean
+            </Link>
         </div>
         <ReservationTable :reservations="reservations" show-patient />
     </section>
@@ -127,14 +124,9 @@ const isClosed = (schedule: Schedule) =>
         class="mb-5 grid gap-4 @min-[43rem]/content:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
     >
         <section class="card flex flex-col" aria-labelledby="overview-title">
-            <div class="flex items-center justify-between">
-                <h2 id="overview-title" class="text-sm font-semibold">
-                    Status kunjungan
-                </h2>
-                <span class="text-xs text-slate-600 dark:text-slate-400"
-                    >Hari ini</span
-                >
-            </div>
+            <h2 id="overview-title" class="text-sm font-semibold">
+                Status kunjungan
+            </h2>
             <ul class="my-4 flex flex-1 flex-col justify-evenly gap-3">
                 <li v-for="item in distribution" :key="item.label">
                     <div class="mb-1.5 flex justify-between gap-3 text-xs">
@@ -172,7 +164,7 @@ const isClosed = (schedule: Schedule) =>
                         Aktivitas kunjungan
                     </h2>
                     <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                        7 hari terakhir, termasuk hari ini
+                        7 hari terakhir
                     </p>
                 </div>
                 <Link
@@ -328,7 +320,7 @@ const isClosed = (schedule: Schedule) =>
             </div>
             <Link
                 :href="management()"
-                class="flex items-center justify-center gap-2 border-t border-slate-100 py-3 text-[11px] font-medium text-blue-700 hover:bg-blue-50 dark:border-slate-800 dark:text-blue-300 dark:hover:bg-blue-950"
+                class="flex items-center justify-center gap-2 border-t border-slate-100 py-3 text-[11px] font-medium text-blue-700 hover:bg-blue-50 dark:border-slate-800 dark:text-blue-300 dark:hover:bg-blue-400/15"
                 ><ClinicIcon name="calendar" :size="14" />Lihat seluruh
                 jadwal</Link
             >
@@ -380,7 +372,7 @@ const isClosed = (schedule: Schedule) =>
             </section>
 
             <section
-                class="flex flex-col rounded-xl bg-blue-900 p-5 text-white"
+                class="clinic-highlight flex flex-col rounded-xl p-5"
                 aria-labelledby="monitor-title"
             >
                 <div class="flex items-center justify-between">
@@ -395,17 +387,20 @@ const isClosed = (schedule: Schedule) =>
                     <div
                         v-for="item in monitor"
                         :key="item.id"
-                        class="rounded-xl border border-white/10 bg-white/5 p-3"
+                        class="rounded-lg border border-blue-100 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/60"
                     >
                         <div class="flex items-center justify-between gap-3">
-                            <strong class="font-mono text-3xl">{{
-                                queueLabel(item.number)
-                            }}</strong
-                            ><span class="text-right text-[11px] text-blue-100"
+                            <strong
+                                class="font-mono text-3xl text-blue-700 dark:text-blue-300"
+                                >{{ queueLabel(item.number) }}</strong
+                            ><span
+                                class="text-right text-xs font-medium text-slate-700 dark:text-slate-200"
                                 >Poli {{ item.polyclinic }}</span
                             >
                         </div>
-                        <p class="mt-2 text-[10px] text-blue-100/60">
+                        <p
+                            class="mt-2 text-xs text-slate-600 dark:text-slate-300"
+                        >
                             {{ item.doctor }} · {{ item.room }}
                         </p>
                     </div>
@@ -414,15 +409,15 @@ const isClosed = (schedule: Schedule) =>
                     <ClinicIcon
                         name="doctor"
                         :size="30"
-                        class="text-blue-200/40"
+                        class="text-blue-600 dark:text-blue-300"
                     />
-                    <p class="text-sm text-blue-100">
+                    <p class="text-sm text-slate-600 dark:text-slate-300">
                         Belum ada pemeriksaan aktif.
                     </p>
                 </div>
                 <Link
                     :href="queue()"
-                    class="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-blue-100"
+                    class="mt-4 flex items-center justify-between border-t border-blue-100 pt-4 text-xs font-medium text-blue-700 hover:underline dark:border-slate-700 dark:text-blue-300"
                     >Kelola antrean</Link
                 >
             </section>

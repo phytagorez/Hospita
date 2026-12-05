@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, useForm, usePoll } from '@inertiajs/vue3';
+import { useForm, usePoll } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -28,14 +28,7 @@ function print() {
 }
 </script>
 <template>
-    <ClinicLayout
-        title="Tiket reservasi"
-        :description="
-            reservation.status === 'booked'
-                ? 'Tunjukkan kode QR kepada petugas pada jam kunjungan.'
-                : 'Lihat status dan rincian kunjungan Anda.'
-        "
-    >
+    <ClinicLayout title="Tiket reservasi">
         <article
             v-if="['cancelled', 'no_show'].includes(reservation.status)"
             class="card mx-auto max-w-3xl"
@@ -173,11 +166,11 @@ function print() {
             >
                 <button class="btn-secondary" @click="print">
                     Cetak / simpan tiket PDF</button
-                ><Link
+                ><a
                     v-if="reservation.transaction"
-                    :href="receipt(reservation.id)"
+                    :href="receipt.url(reservation.id)"
                     class="btn"
-                    >Lihat nota pembayaran</Link
+                    >Lihat nota pembayaran</a
                 ><button
                     v-if="canCancel"
                     class="rounded-xl border border-rose-200 px-4 py-2.5 text-sm text-rose-700"

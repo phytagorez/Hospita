@@ -65,12 +65,9 @@ const page = usePage();
                             .toUpperCase()
                     }}
                 </div>
-                <div>
-                    <h3 class="font-semibold">{{ schedule.doctor.name }}</h3>
-                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                        SIP {{ schedule.doctor.sip_number }}
-                    </p>
-                </div>
+                <h3 class="min-w-0 font-semibold wrap-break-word">
+                    {{ schedule.doctor.name }}
+                </h3>
             </div>
             <dl
                 class="flex flex-wrap justify-between gap-x-4 gap-y-3 border-y border-slate-200 py-3 text-sm dark:border-slate-800"

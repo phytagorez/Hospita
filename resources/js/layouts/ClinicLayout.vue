@@ -17,7 +17,6 @@ import { reports } from '@/routes/admin';
 const props = withDefaults(
     defineProps<{
         title: string;
-        eyebrow?: string;
         description?: string;
         publicPage?: boolean;
     }>(),
@@ -173,6 +172,13 @@ const nav = computed(() =>
           ],
 );
 const active = (url: string) => page.url.split('?')[0] === url;
+const pageTitle = computed(() => {
+    const activeItem = workspace.value
+        ? nav.value.find((item) => active(item.route.url))
+        : undefined;
+
+    return activeItem?.title ?? props.title;
+});
 const initials = computed(() =>
     user.value?.name
         .split(' ')
@@ -180,20 +186,13 @@ const initials = computed(() =>
         .map((part) => part[0])
         .join(''),
 );
-const todayLabel = new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
-}).format(new Date());
 </script>
 
 <template>
     <div
         class="clinic-shell min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100"
     >
-        <Head :title="title" />
+        <Head :title="pageTitle" />
         <a
             href="#clinic-content"
             class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:px-4 focus:py-3 focus:text-white print:hidden"
@@ -312,6 +311,7 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
             </div>
         </component>
         <div
+            class="flex min-h-dvh flex-col print:block print:min-h-0"
             :class="
                 user && !publicPage
                     ? [compact ? 'lg:ml-20' : 'lg:ml-60', 'print:ml-0']
@@ -362,9 +362,9 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                             <ClinicIcon name="menu" />
                         </button>
                         <h1
-                            class="min-w-0 text-base font-semibold tracking-tight sm:text-xl"
+                            class="min-w-0 text-lg font-semibold tracking-tight sm:text-2xl"
                         >
-                            {{ title }}
+                            {{ pageTitle }}
                         </h1>
                     </div>
                     <nav
@@ -432,36 +432,24 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                 id="clinic-content"
                 tabindex="-1"
                 :class="[
-                    'clinic-frame @container/content mx-auto min-w-0 scroll-mt-24 py-[clamp(1.25rem,2.5vw,2.75rem)] print:px-0',
+                    'clinic-frame @container/content mx-auto w-full min-w-0 flex-1 scroll-mt-24 py-[clamp(1.25rem,2.5vw,2.75rem)] print:px-0',
                     publicPage ? 'max-w-[88rem]' : 'max-w-[112rem]',
                 ]"
             >
-                <div
-                    v-if="workspace"
-                    class="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 print:hidden"
+                <p
+                    v-if="workspace && description"
+                    class="mb-5 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400 print:hidden"
                 >
-                    <p
-                        v-if="description"
-                        class="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400"
-                    >
-                        {{ description }}
-                    </p>
-                    <span
-                        class="ml-auto text-xs font-medium text-slate-500 dark:text-slate-400"
-                        >{{ todayLabel }}</span
-                    >
-                </div>
+                    {{ description }}
+                </p>
                 <div
-                    v-else-if="!publicPage && !isAccountPage"
+                    v-if="!workspace && !publicPage && !isAccountPage"
                     class="mb-7 print:hidden"
                 >
-                    <p v-if="eyebrow" class="section-kicker mb-2">
-                        {{ eyebrow }}
-                    </p>
                     <h1
                         class="scroll-mt-24 text-[clamp(1.5rem,1.1rem+1.25cqi,2.25rem)] font-semibold tracking-tight"
                     >
-                        {{ title }}
+                        {{ pageTitle }}
                     </h1>
                     <p
                         v-if="description"
@@ -471,37 +459,41 @@ const todayLabel = new Intl.DateTimeFormat('id-ID', {
                     </p>
                 </div>
                 <slot />
-                <footer
-                    class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-6 text-xs text-slate-400 dark:border-slate-800 print:hidden"
+            </main>
+            <footer
+                class="clinic-frame mx-auto w-full max-w-[112rem] shrink-0 text-xs text-slate-500 dark:text-slate-400 print:hidden"
+            >
+                <div
+                    class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 border-t border-slate-200 py-4 dark:border-slate-800"
                 >
-                    <span>© {{ new Date().getFullYear() }} Hospia</span>
+                    <span>Hospia</span>
                     <nav
                         aria-label="Kebijakan layanan"
-                        class="flex flex-wrap gap-x-4 gap-y-2 text-slate-600 dark:text-slate-400"
+                        class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-right text-slate-600 dark:text-slate-400"
                     >
                         <Link
                             :href="policies().url + '#privasi'"
-                            class="hover:text-blue-700"
+                            class="whitespace-nowrap hover:text-blue-700"
                             >Privasi</Link
                         >
                         <Link
                             :href="policies().url + '#ketentuan'"
-                            class="hover:text-blue-700"
+                            class="whitespace-nowrap hover:text-blue-700"
                             >Ketentuan layanan</Link
                         >
                         <Link
                             :href="policies().url + '#cookie'"
-                            class="hover:text-blue-700"
+                            class="whitespace-nowrap hover:text-blue-700"
                             >Cookie</Link
                         >
                         <Link
                             :href="policies().url + '#reservasi'"
-                            class="hover:text-blue-700"
+                            class="whitespace-nowrap hover:text-blue-700"
                             >Reservasi & pembatalan</Link
                         >
                     </nav>
-                </footer>
-            </main>
+                </div>
+            </footer>
         </div>
     </div>
 </template>

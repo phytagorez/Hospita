@@ -27,10 +27,7 @@ function printRecord() {
 </script>
 
 <template>
-    <ClinicLayout
-        title="Arsip reservasi pasien"
-        description="Catatan kunjungan untuk petugas administrasi."
-    >
+    <ClinicLayout title="Arsip reservasi pasien">
         <article
             class="card mx-auto flex max-w-3xl flex-col gap-6 print:border-slate-300 print:bg-white print:text-black"
         >

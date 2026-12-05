@@ -149,7 +149,7 @@ function select(value: string) {
                     <button
                         type="button"
                         v-if="!inline"
-                        class="rounded-lg px-2 py-1 text-xs text-blue-800 hover:bg-blue-50 dark:text-blue-200 dark:hover:bg-blue-900"
+                        class="rounded-lg px-2 py-1 text-xs text-blue-800 hover:bg-blue-50 dark:text-blue-200 dark:hover:bg-blue-400/15"
                         @click="dialog?.close()"
                     >
                         Tutup
@@ -220,7 +220,7 @@ function select(value: string) {
                 <button
                     v-if="clearable && model"
                     type="button"
-                    class="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-100"
+                    class="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800 hover:bg-blue-100 dark:bg-blue-400/15 dark:text-blue-200 dark:hover:bg-blue-400/25"
                     @click="select('')"
                 >
                     Hapus tanggal

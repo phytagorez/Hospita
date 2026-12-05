@@ -10,10 +10,7 @@ const props = defineProps<{ patients: Pagination<Patient>; search: string }>();
 const search = ref(props.search);
 </script>
 <template>
-    <ClinicLayout
-        title="Daftar pasien"
-        description="Cari berdasarkan nama, NIK, atau nomor rekam medis."
-    >
+    <ClinicLayout title="Daftar pasien">
         <section
             class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             aria-label="Data pasien"
@@ -57,37 +54,70 @@ const search = ref(props.search);
                 tabindex="0"
                 aria-label="Daftar pasien"
             >
-                <table class="w-full">
-                    <thead>
-                        <tr>
-                            <th>Pasien</th>
-                            <th>No. RM</th>
-                            <th>NIK</th>
-                            <th>WhatsApp</th>
-                            <th>Kunjungan</th>
-                            <th>Aksi</th>
+                <table role="table" class="w-full">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader">Pasien</th>
+                            <th role="columnheader">No. RM</th>
+                            <th role="columnheader">NIK</th>
+                            <th role="columnheader">WhatsApp</th>
+                            <th role="columnheader">Kunjungan</th>
+                            <th role="columnheader">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr v-for="patient in patients.data" :key="patient.id">
-                            <td class="font-medium">{{ patient.user.name }}</td>
-                            <td class="font-mono text-xs">
-                                {{ patient.no_rm }}
+                    <tbody role="rowgroup">
+                        <tr
+                            role="row"
+                            v-for="patient in patients.data"
+                            :key="patient.id"
+                        >
+                            <td
+                                role="cell"
+                                data-label="Pasien"
+                                class="font-medium"
+                            >
+                                <div class="table-cell-value">
+                                    {{ patient.user.name }}
+                                </div>
                             </td>
-                            <td class="text-xs">{{ patient.nik }}</td>
-                            <td>{{ patient.phone }}</td>
-                            <td>{{ patient.reservations_count }}</td>
-                            <td>
-                                <Link
-                                    :href="show(patient.id)"
-                                    class="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-blue-700 hover:underline dark:text-blue-400"
-                                    ><ClinicIcon name="eye" :size="15" /> Lihat
-                                    detail</Link
-                                >
+                            <td
+                                role="cell"
+                                data-label="No. RM"
+                                class="font-mono text-xs"
+                            >
+                                <div class="table-cell-value">
+                                    {{ patient.no_rm }}
+                                </div>
+                            </td>
+                            <td role="cell" data-label="NIK" class="text-xs">
+                                <div class="table-cell-value">
+                                    {{ patient.nik }}
+                                </div>
+                            </td>
+                            <td role="cell" data-label="WhatsApp">
+                                <div class="table-cell-value">
+                                    {{ patient.phone }}
+                                </div>
+                            </td>
+                            <td role="cell" data-label="Kunjungan">
+                                <div class="table-cell-value">
+                                    {{ patient.reservations_count }}
+                                </div>
+                            </td>
+                            <td role="cell" data-label="Aksi">
+                                <div class="table-cell-value">
+                                    <Link
+                                        :href="show(patient.id)"
+                                        class="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-blue-700 hover:underline dark:text-blue-400"
+                                        ><ClinicIcon name="eye" :size="15" />
+                                        Lihat detail</Link
+                                    >
+                                </div>
                             </td>
                         </tr>
-                        <tr v-if="!patients.data.length">
+                        <tr role="row" v-if="!patients.data.length">
                             <td
+                                role="cell"
                                 colspan="6"
                                 class="py-12 text-center text-slate-400"
                             >
