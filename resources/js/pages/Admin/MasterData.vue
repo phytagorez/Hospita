@@ -1,18 +1,48 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { confirmAction } from '@/lib/alerts';
+import ClinicIcon from '@/components/ClinicIcon.vue';
 import RequiredMark from '@/components/RequiredMark.vue';
 import ClinicLayout from '@/layouts/ClinicLayout.vue';
 import PolyclinicIcon from '@/components/PolyclinicIcon.vue';
 import { store, update, destroy } from '@/routes/admin/master';
 import { money, type Polyclinic, type Doctor } from '@/types/clinic';
-defineProps<{ polyclinics: Polyclinic[]; doctors: Doctor[] }>();
+const props = defineProps<{ polyclinics: Polyclinic[]; doctors: Doctor[] }>();
 const tabs = [
     { id: 'polyclinics', label: 'Poliklinik' },
     { id: 'doctors', label: 'Dokter' },
 ] as const;
 const activeTab = ref<(typeof tabs)[number]['id']>('polyclinics');
+const search = reactive({ polyclinics: '', doctors: '' });
+
+function matchesSearch(query: string, values: string[]): boolean {
+    const term = query.trim().toLocaleLowerCase('id-ID');
+
+    return (
+        !term ||
+        values.some((value) => value.toLocaleLowerCase('id-ID').includes(term))
+    );
+}
+
+const visiblePolyclinics = computed(() =>
+    props.polyclinics.filter((item) =>
+        matchesSearch(search.polyclinics, [
+            item.name,
+            item.code,
+            item.room_location,
+        ]),
+    ),
+);
+const visibleDoctors = computed(() =>
+    props.doctors.filter((item) =>
+        matchesSearch(search.doctors, [
+            item.name,
+            doctorLicenseNumber(item.sip_number),
+            item.polyclinic.name,
+        ]),
+    ),
+);
 
 const poliId = ref<number | null>(null);
 const doctorId = ref<number | null>(null);
@@ -111,22 +141,47 @@ async function remove(entity: string, id: number) {
 </script>
 <template>
     <ClinicLayout title="Poliklinik & dokter">
-        <div
-            class="mb-4 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Jenis data"
-        >
-            <button
-                v-for="tab in tabs"
-                :key="tab.id"
-                type="button"
-                :class="activeTab === tab.id ? 'btn' : 'btn-secondary'"
-                :aria-pressed="activeTab === tab.id"
-                :aria-controls="tab.id"
-                @click="activeTab = tab.id"
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div
+                class="flex flex-wrap gap-2"
+                role="group"
+                aria-label="Jenis data"
             >
-                {{ tab.label }}
-            </button>
+                <button
+                    v-for="tab in tabs"
+                    :key="tab.id"
+                    type="button"
+                    :class="activeTab === tab.id ? 'btn' : 'btn-secondary'"
+                    :aria-pressed="activeTab === tab.id"
+                    :aria-controls="tab.id"
+                    @click="activeTab = tab.id"
+                >
+                    {{ tab.label }}
+                </button>
+            </div>
+            <label class="relative w-full sm:w-72">
+                <ClinicIcon
+                    name="search"
+                    :size="17"
+                    class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500"
+                />
+                <input
+                    v-model="search[activeTab]"
+                    type="search"
+                    class="pl-9"
+                    :aria-label="
+                        activeTab === 'polyclinics'
+                            ? 'Cari poliklinik'
+                            : 'Cari dokter'
+                    "
+                    :placeholder="
+                        activeTab === 'polyclinics'
+                            ? 'Cari nama, kode, atau ruangan'
+                            : 'Cari nama dokter, SIP, atau poli'
+                    "
+                    :aria-controls="activeTab"
+                />
+            </label>
         </div>
         <section
             v-show="activeTab === 'polyclinics'"
@@ -226,7 +281,7 @@ async function remove(entity: string, id: number) {
                     <tbody role="rowgroup">
                         <tr
                             role="row"
-                            v-for="item in polyclinics"
+                            v-for="item in visiblePolyclinics"
                             :key="item.id"
                         >
                             <td role="cell" data-label="Poliklinik">
@@ -286,13 +341,17 @@ async function remove(entity: string, id: number) {
                                 </div>
                             </td>
                         </tr>
-                        <tr role="row" v-if="!polyclinics.length">
+                        <tr role="row" v-if="!visiblePolyclinics.length">
                             <td
                                 role="cell"
                                 colspan="3"
                                 class="py-8 text-center text-slate-400"
                             >
-                                Belum ada poliklinik.
+                                {{
+                                    search.polyclinics.trim()
+                                        ? 'Tidak ada poliklinik yang cocok.'
+                                        : 'Belum ada poliklinik.'
+                                }}
                             </td>
                         </tr>
                     </tbody>
@@ -395,7 +454,11 @@ async function remove(entity: string, id: number) {
                         </tr>
                     </thead>
                     <tbody role="rowgroup">
-                        <tr role="row" v-for="item in doctors" :key="item.id">
+                        <tr
+                            role="row"
+                            v-for="item in visibleDoctors"
+                            :key="item.id"
+                        >
                             <td role="cell" data-label="Dokter">
                                 <div class="table-cell-value">
                                     <strong class="font-medium">{{
@@ -442,13 +505,17 @@ async function remove(entity: string, id: number) {
                                 </div>
                             </td>
                         </tr>
-                        <tr role="row" v-if="!doctors.length">
+                        <tr role="row" v-if="!visibleDoctors.length">
                             <td
                                 role="cell"
                                 colspan="3"
                                 class="py-8 text-center text-slate-400"
                             >
-                                Belum ada dokter.
+                                {{
+                                    search.doctors.trim()
+                                        ? 'Tidak ada dokter yang cocok.'
+                                        : 'Belum ada dokter.'
+                                }}
                             </td>
                         </tr>
                     </tbody>

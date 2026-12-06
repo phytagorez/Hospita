@@ -4,7 +4,11 @@ import StatusBadge from '@/components/StatusBadge.vue';
 import { show, receipt } from '@/routes/reservations';
 import { dateLabel, queueLabel, type Reservation } from '@/types/clinic';
 const page = usePage();
-defineProps<{ reservations: Reservation[]; showPatient?: boolean }>();
+defineProps<{
+    reservations: Reservation[];
+    showPatient?: boolean;
+    visitHistory?: boolean;
+}>();
 </script>
 <template>
     <div
@@ -47,6 +51,12 @@ defineProps<{ reservations: Reservation[]; showPatient?: boolean }>();
                             ><small class="mt-1 block text-xs text-slate-400">{{
                                 dateLabel(item.reservation_date)
                             }}</small>
+                            <small
+                                v-if="visitHistory && item.appointment_time"
+                                class="mt-1 block text-xs text-slate-500 dark:text-slate-400"
+                            >
+                                {{ item.appointment_time.slice(0, 5) }} WIB
+                            </small>
                         </div>
                     </th>
                     <td role="cell" data-label="Pasien" v-if="showPatient">
@@ -58,15 +68,17 @@ defineProps<{ reservations: Reservation[]; showPatient?: boolean }>();
                         <div class="table-cell-value">
                             {{ item.schedule.doctor.name
                             }}<small class="mt-1 block text-xs text-slate-400"
-                                >Poli
-                                {{ item.schedule.doctor.polyclinic.name }} ·
-                                {{
-                                    (
-                                        item.appointment_time ??
-                                        item.schedule.start_time
-                                    ).slice(0, 5)
-                                }}
-                                WIB</small
+                                >Poli {{ item.schedule.doctor.polyclinic.name
+                                }}<template v-if="!visitHistory">
+                                    ·
+                                    {{
+                                        (
+                                            item.appointment_time ??
+                                            item.schedule.start_time
+                                        ).slice(0, 5)
+                                    }}
+                                    WIB</template
+                                ></small
                             >
                         </div>
                     </td>
@@ -105,7 +117,7 @@ defineProps<{ reservations: Reservation[]; showPatient?: boolean }>();
                         <div class="table-cell-value">
                             <Link
                                 :href="show(item.id)"
-                                class="inline-flex min-h-9 items-center text-xs font-medium text-slate-600 hover:underline dark:text-slate-300"
+                                class="inline-flex min-h-9 items-center rounded-lg bg-blue-50 px-3 text-xs font-semibold text-blue-800 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-blue-400/15 dark:text-blue-200 dark:hover:bg-blue-400/25"
                             >
                                 Detail
                             </Link>

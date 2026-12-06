@@ -393,6 +393,7 @@ const initials = computed(() =>
                         class="flex min-w-0 shrink-0 items-center gap-2 sm:gap-4"
                     >
                         <Link
+                            v-if="!active(schedules().url)"
                             :href="schedules()"
                             class="hidden items-center gap-2 border-r border-slate-200 pr-5 text-xs text-slate-500 hover:text-blue-700 sm:flex"
                             ><ClinicIcon name="calendar" :size="17" />Jadwal

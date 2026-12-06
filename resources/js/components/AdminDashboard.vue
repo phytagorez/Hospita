@@ -375,10 +375,15 @@ const isClosed = (schedule: Schedule) =>
                 class="clinic-highlight flex flex-col rounded-xl p-5"
                 aria-labelledby="monitor-title"
             >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 id="monitor-title" class="text-sm font-semibold">
-                        Sedang diperiksa
+                        Antrean hari ini
                     </h2>
+                    <span
+                        class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-blue-800 dark:bg-blue-400/15 dark:text-blue-200"
+                    >
+                        Status antrean
+                    </span>
                 </div>
                 <div
                     v-if="monitor.length"
@@ -412,7 +417,8 @@ const isClosed = (schedule: Schedule) =>
                         class="text-blue-600 dark:text-blue-300"
                     />
                     <p class="text-sm text-slate-600 dark:text-slate-300">
-                        Belum ada pemeriksaan aktif.
+                        Belum ada nomor yang dipanggil. Nomor akan tampil di
+                        sini saat petugas mulai memanggil.
                     </p>
                 </div>
                 <Link

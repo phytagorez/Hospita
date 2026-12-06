@@ -49,7 +49,7 @@ watch(
 usePoll(15000, { only: ['schedules', 'activeReservation'] });
 </script>
 <template>
-    <ClinicLayout title="Jadwal dokter">
+    <ClinicLayout title="Cari dokter">
         <aside
             v-if="activeReservation"
             role="status"

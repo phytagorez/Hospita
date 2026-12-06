@@ -188,6 +188,37 @@ test('ticket and QR load for their owner', function () {
     $this->get(route('reservations.qr', $reservation))->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->assertSee('<svg', false);
 });
 
+test('visit history shows only the patient completed and cancelled reservations within the date filter', function () {
+    $patient = PatientProfile::factory()->create();
+    $completed = Reservation::factory()->for($patient, 'patient')->create([
+        'status' => 'completed', 'reservation_date' => '2026-11-03',
+    ]);
+    $cancelled = Reservation::factory()->for($patient, 'patient')->create([
+        'status' => 'cancelled', 'reservation_date' => '2026-11-07',
+    ]);
+    Reservation::factory()->for($patient, 'patient')->create(['status' => 'booked']);
+    Reservation::factory()->create(['status' => 'completed', 'reservation_date' => '2026-11-03']);
+
+    $this->actingAs($patient->user)->get(route('patient.history'))
+        ->assertInertia(fn (Assert $page) => $page->component('Patient/History')
+            ->has('reservations.data', 2)
+            ->where('reservations.data.0.id', $cancelled->id)
+            ->where('reservations.data.1.id', $completed->id));
+
+    $this->get(route('patient.history', ['from' => '2026-11-03', 'to' => '2026-11-03']))
+        ->assertInertia(fn (Assert $page) => $page->has('reservations.data', 1)
+            ->where('reservations.data.0.id', $completed->id)
+            ->where('filters.from', '2026-11-03')
+            ->where('filters.to', '2026-11-03'));
+
+    $this->get(route('patient.history', ['to' => '2026-11-03']))
+        ->assertInertia(fn (Assert $page) => $page->has('reservations.data', 1)
+            ->where('reservations.data.0.id', $completed->id));
+
+    $this->get(route('patient.history', ['from' => '2026-11-07', 'to' => '2026-11-03']))
+        ->assertSessionHasErrors(['to']);
+});
+
 test('missed bookings expire at the check-in deadline and stop blocking another booking', function (?string $appointmentTime, string $deadline) {
     $reservation = Reservation::factory()->create(['appointment_time' => $appointmentTime]);
     $this->actingAs($reservation->patient->user);
@@ -199,7 +230,7 @@ test('missed bookings expire at the check-in deadline and stop blocking another 
         ->assertInertia(fn (Assert $page) => $page->where('reservation.status', 'no_show')->where('canCancel', false));
     $this->get(route('reservations.qr', $reservation))->assertNotFound();
     $this->get(route('patient.history'))
-        ->assertInertia(fn (Assert $page) => $page->where('reservations.data.0.status', 'no_show'));
+        ->assertInertia(fn (Assert $page) => $page->has('reservations.data', 0));
     $this->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->has('reservations', 0));
 

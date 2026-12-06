@@ -112,7 +112,24 @@ class ReservationController extends Controller
 
     public function history(Request $request): Response
     {
-        return Inertia::render('Patient/History', ['reservations' => Reservation::with(['schedule.doctor.polyclinic', 'transaction'])->where('patient_id', $request->user()->patientProfile->id ?? 0)->orderByDesc('reservation_date')->orderByDesc('id')->paginate(12)]);
+        $filters = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
+        ]);
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
+        $reservations = Reservation::with(['schedule.doctor.polyclinic', 'transaction'])
+            ->where('patient_id', $request->user()->patientProfile?->id ?? 0)
+            ->whereIn('status', ['completed', 'cancelled'])
+            ->when($from, fn ($query) => $query->where('reservation_date', '>=', $from))
+            ->when($to, fn ($query) => $query->where('reservation_date', '<=', $to))
+            ->orderByDesc('reservation_date')->orderByDesc('id')
+            ->paginate(12)->withQueryString();
+
+        return Inertia::render('Patient/History', [
+            'reservations' => $reservations,
+            'filters' => ['from' => $from ?? '', 'to' => $to ?? ''],
+        ]);
     }
 
     public function qr(Reservation $reservation, QrCode $qr): HttpResponse
