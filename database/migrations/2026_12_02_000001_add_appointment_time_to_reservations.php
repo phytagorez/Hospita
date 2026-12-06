@@ -6,11 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
+    public function shouldRun(): bool
     {
-        Schema::table('reservations', function (Blueprint $table): void {
-            $table->time('appointment_time')->nullable();
-        });
+        return false;
     }
 
     public function down(): void

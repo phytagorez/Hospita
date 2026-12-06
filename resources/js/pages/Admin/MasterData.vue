@@ -38,7 +38,7 @@ const visibleDoctors = computed(() =>
     props.doctors.filter((item) =>
         matchesSearch(search.doctors, [
             item.name,
-            doctorLicenseNumber(item.sip_number),
+            item.sip_number,
             item.polyclinic.name,
         ]),
     ),
@@ -73,22 +73,12 @@ function editPoli(item: Polyclinic) {
         is_active: item.is_active,
     });
 }
-function doctorLicenseNumber(value: string): string {
-    const number = value.trim();
-
-    return /(?:^|[-_\s])(?:demo|dummy|contoh|sample|test)(?:$|[-_\s])/i.test(
-        number,
-    )
-        ? ''
-        : number;
-}
-
 function editDoctor(item: Doctor) {
     showDoctor.value = true;
     doctorId.value = item.id;
     Object.assign(doctor, {
         name: item.name,
-        sip_number: doctorLicenseNumber(item.sip_number),
+        sip_number: item.sip_number,
         polyclinic_id: item.polyclinic_id,
         photo: item.photo ?? '',
         is_active: item.is_active,
@@ -466,9 +456,8 @@ async function remove(entity: string, id: number) {
                                     }}</strong>
                                     <p class="mt-1 text-xs text-slate-400">
                                         {{
-                                            doctorLicenseNumber(
-                                                item.sip_number,
-                                            ) || 'Nomor SIP belum diisi'
+                                            item.sip_number ||
+                                            'Nomor SIP belum diisi'
                                         }}
                                     </p>
                                 </div>

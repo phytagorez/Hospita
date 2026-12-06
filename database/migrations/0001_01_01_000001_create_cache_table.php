@@ -5,19 +5,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
+    public function shouldRun(): bool
     {
-        Schema::create('cache', require __DIR__.'/Cache.php');
-
-        Schema::create('cache_locks', require __DIR__.'/CacheLocks.php');
+        return false;
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('cache');

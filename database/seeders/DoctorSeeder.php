@@ -11,9 +11,9 @@ class DoctorSeeder extends Seeder
     public function run(): void
     {
         $doctors = [
-            ['name' => 'dr. Rani Pratama (Contoh)', 'sip' => 'SIP-SIM-001', 'polyclinic' => 'SIMUMUM'],
-            ['name' => 'drg. Bima Aditya (Contoh)', 'sip' => 'SIP-SIM-002', 'polyclinic' => 'SIMGIGI'],
-            ['name' => 'dr. Maya Lestari (Contoh)', 'sip' => 'SIP-SIM-003', 'polyclinic' => 'SIMANAK'],
+            ['name' => 'dr. Rani Pratama', 'sip' => 'SIP-SIM-001', 'polyclinic' => 'SIMUMUM'],
+            ['name' => 'drg. Bima Aditya', 'sip' => 'SIP-SIM-002', 'polyclinic' => 'SIMGIGI'],
+            ['name' => 'dr. Maya Lestari', 'sip' => 'SIP-SIM-003', 'polyclinic' => 'SIMANAK'],
         ];
 
         foreach ($doctors as $doctor) {

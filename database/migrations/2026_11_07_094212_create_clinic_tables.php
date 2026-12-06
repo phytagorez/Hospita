@@ -6,15 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
+    public function shouldRun(): bool
     {
-        Schema::table('users', require __DIR__.'/UsersClinicFields.php');
-        Schema::create('patient_profiles', require __DIR__.'/PatientProfiles.php');
-        Schema::create('polyclinics', require __DIR__.'/Polyclinics.php');
-        Schema::create('doctors', require __DIR__.'/Doctors.php');
-        Schema::create('doctor_schedules', require __DIR__.'/DoctorSchedules.php');
-        Schema::create('reservations', require __DIR__.'/Reservations.php');
-        Schema::create('transactions', require __DIR__.'/Transactions.php');
+        return false;
     }
 
     public function down(): void

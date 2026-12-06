@@ -10,9 +10,9 @@ class PolyclinicSeeder extends Seeder
     public function run(): void
     {
         $polyclinics = [
-            'SIMUMUM' => ['name' => 'Umum (Contoh)', 'room_location' => 'Ruang 101'],
-            'SIMGIGI' => ['name' => 'Gigi (Contoh)', 'room_location' => 'Ruang 102'],
-            'SIMANAK' => ['name' => 'Anak (Contoh)', 'room_location' => 'Ruang 103'],
+            'SIMUMUM' => ['name' => 'Umum', 'room_location' => 'Ruang 101'],
+            'SIMGIGI' => ['name' => 'Gigi', 'room_location' => 'Ruang 102'],
+            'SIMANAK' => ['name' => 'Anak', 'room_location' => 'Ruang 103'],
         ];
 
         foreach ($polyclinics as $code => $attributes) {
