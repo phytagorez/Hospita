@@ -21,34 +21,26 @@ Alur kunjungan dimulai dari pemilihan jadwal dan penerbitan tiket. Saat pasien t
 | Basis data        | MySQL untuk konfigurasi bawaan dan SQLite in-memory untuk pengujian |
 | Kualitas kode     | Pest, Laravel Pint, Larastan/PHPStan, dan pemeriksaan TypeScript    |
 
-## Instalasi lokal
+## Setup Laravel di komputer lokal
 
-Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ pada seri 24**, npm, dan MySQL. Aktifkan ekstensi PHP `pdo_mysql`, `pdo_sqlite`, dan `zip` untuk koneksi database, pengujian, serta ekspor Excel. Di Windows dengan Laragon, jalankan MySQL dan pastikan versi PHP CLI sesuai saat menjalankan `php -v`.
+Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ pada seri 24**, npm, dan MySQL. Aktifkan ekstensi PHP `pdo_mysql` untuk koneksi database, `pdo_sqlite` untuk pengujian, dan `zip` untuk ekspor Excel. Di Windows dengan Laragon, jalankan MySQL dan periksa versi PHP dari terminal dengan `php -v`.
 
-1. Klon repositori dan pasang dependensi dari lockfile.
+1. Klon repositori dan buka folder proyek.
 
     ```bash
     git clone https://github.com/phytagorez/Hospita.git
     cd Hospita
-    composer install
-    npm ci
     ```
 
-2. Salin konfigurasi awal. Gunakan perintah yang sesuai dengan terminal.
+2. Jika `.env` belum tersedia, salin `.env.example` sesuai terminal.
 
-    **PowerShell**
+    | Terminal | Perintah |
+    | --- | --- |
+    | PowerShell | `Copy-Item .env.example .env` |
+    | CMD | `copy .env.example .env` |
+    | Bash | `cp .env.example .env` |
 
-    ```powershell
-    Copy-Item .env.example .env
-    ```
-
-    **Bash**
-
-    ```bash
-    cp .env.example .env
-    ```
-
-3. Buat database kosong `rumah_sakit` di MySQL, lalu sesuaikan nilai berikut di `.env` dengan koneksi lokalmu.
+3. Buat database kosong `hospita` di MySQL, lalu sesuaikan `.env` dengan koneksi lokal. Ganti nilai dalam tanda `< >` dengan data instalasimu.
 
     ```dotenv
     APP_URL=http://127.0.0.1:8000
@@ -56,17 +48,25 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
     DB_CONNECTION=mysql
     DB_HOST=127.0.0.1
     DB_PORT=3306
-    DB_DATABASE=rumah_sakit
-    DB_USERNAME=root
-    DB_PASSWORD=
+    DB_DATABASE=hospita
+    DB_USERNAME=<pengguna_mysql>
+    DB_PASSWORD='<password_mysql>'
+
+    CLINIC_ADMIN_EMAIL=<email_admin>
+    CLINIC_ADMIN_PASSWORD='<password_admin_yang_kuat>'
     ```
 
-4. Buat kunci aplikasi dan jalankan migrasi.
+4. Pasang dependensi, buat kunci aplikasi, migrasikan tabel, lalu buat akun admin awal.
 
     ```bash
+    composer install
+    npm ci
     php artisan key:generate
     php artisan migrate
+    php artisan db:seed --class=AdminSeeder
     ```
+
+    Jalankan `key:generate` hanya pada instalasi baru. Simpan `.env` secara privat karena file ini berisi kunci aplikasi dan kredensial.
 
 5. Jalankan server pengembangan.
 
@@ -74,11 +74,13 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
     composer dev
     ```
 
-    Buka [Hospita di server lokal](http://127.0.0.1:8000). Perintah ini menjalankan Laravel, Vite, dan queue listener. Jika memakai virtual host Laragon, sesuaikan `APP_URL` dengan alamat yang dipakai untuk membuka aplikasi.
+    Buka [Hospita di server lokal](http://127.0.0.1:8000). Biarkan terminal berjalan. Perintah ini menjalankan Laravel, Vite, dan queue listener. Jika memakai virtual host Laragon, sesuaikan `APP_URL` dengan alamat yang dipakai untuk membuka aplikasi.
 
 ## Akun dan data awal
 
-Isi `CLINIC_ADMIN_EMAIL` dengan email petugas yang ditunjuk dan `CLINIC_ADMIN_PASSWORD` dengan kata sandi akun tersebut di `.env`. Jalankan `php artisan db:seed` untuk membuat akun admin awal. Buat poliklinik, data dokter, lalu jadwal praktik dari panel admin. Pasien dapat mendaftar lewat email atau masuk dengan Google. Pendaftaran lewat email dan pemulihan kata sandi memerlukan layanan email yang aktif. Atur APP_URL ke alamat publik aplikasi dan gunakan mailer pengiriman, misalnya SMTP. Mailer log hanya untuk pengujian lokal.
+Masuk dengan akun admin yang dibuat oleh `AdminSeeder`, lalu buat poliklinik, dokter, dan jadwal praktik dari panel admin. Seeder membuat akun awal untuk email yang belum terdaftar. Password akun yang sudah ada perlu diubah melalui alur pengelolaan akun.
+
+Untuk mengirim email pendaftaran dan pemulihan kata sandi, setel SMTP dan alamat pengirim di `.env`. Jika memakai Google, isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, lalu daftarkan URI callback dengan path `/auth/google/callback` pada alamat aplikasi yang dipakai.
 
 ## Pemeriksaan kode dan build
 
