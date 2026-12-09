@@ -1,6 +1,6 @@
-# Hospita
+# Hospia
 
-Hospita adalah aplikasi web untuk reservasi dan administrasi klinik. Pasien dapat mencari jadwal dokter, membuat janji, dan menyimpan tiket antrean. Petugas dapat mengelola jadwal praktik, memproses kunjungan, mencatat pembayaran, serta mengunduh laporan.
+Hospia adalah aplikasi web untuk reservasi dan administrasi klinik. Pasien dapat mencari jadwal dokter, membuat janji, dan menyimpan tiket antrean. Petugas dapat mengelola jadwal praktik, memproses kunjungan, mencatat pembayaran, serta mengunduh laporan.
 
 ## Fitur
 
@@ -28,8 +28,8 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
 1. Klon repositori dan buka folder proyek.
 
     ```bash
-    git clone https://github.com/phytagorez/Hospita.git
-    cd Hospita
+    git clone https://github.com/phytagorez/Hospia.git
+    cd Hospia
     ```
 
 2. Jika `.env` belum tersedia, salin `.env.example` sesuai terminal.
@@ -40,7 +40,7 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
     | CMD | `copy .env.example .env` |
     | Bash | `cp .env.example .env` |
 
-3. Buat database kosong `hospita` di MySQL, lalu sesuaikan `.env` dengan koneksi lokal. Ganti nilai dalam tanda `< >` dengan data instalasimu.
+3. Buat database kosong `hospia` di MySQL, lalu sesuaikan `.env` dengan koneksi lokal. Ganti nilai dalam tanda `< >` dengan data instalasimu.
 
     ```dotenv
     APP_URL=http://127.0.0.1:8000
@@ -48,7 +48,7 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
     DB_CONNECTION=mysql
     DB_HOST=127.0.0.1
     DB_PORT=3306
-    DB_DATABASE=hospita
+    DB_DATABASE=hospia
     DB_USERNAME=<pengguna_mysql>
     DB_PASSWORD='<password_mysql>'
 
@@ -74,7 +74,7 @@ Siapkan Git, **PHP 8.5**, Composer 2, **Node.js 22.18+ pada seri 22 atau 24.11+ 
     composer dev
     ```
 
-    Buka [Hospita di server lokal](http://127.0.0.1:8000). Biarkan terminal berjalan. Perintah ini menjalankan Laravel, Vite, dan queue listener. Jika memakai virtual host Laragon, sesuaikan `APP_URL` dengan alamat yang dipakai untuk membuka aplikasi.
+    Buka [Hospia di server lokal](http://127.0.0.1:8000). Biarkan terminal berjalan. Perintah ini menjalankan Laravel, Vite, dan queue listener. Jika memakai virtual host Laragon, sesuaikan `APP_URL` dengan alamat yang dipakai untuk membuka aplikasi.
 
 ## Akun dan data awal
 
